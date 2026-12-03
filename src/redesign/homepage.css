@@ -119,6 +119,9 @@
 .nv-waitlist-card .nv-leaderboard__note { margin-top: 0.55rem; font-size: 0.7rem; }
 .nv-waitlist-card .nv-reward-card { display: grid; align-self: start; gap: 0.35rem; padding: 0.7rem; border: 1px solid rgba(181, 165, 255, 0.2); border-radius: 0.7rem; background: rgba(181, 165, 255, 0.08); color: var(--nv-ink); font-size: 0.72rem; line-height: 1.4; }
 .nv-reward-card__eyebrow { color: var(--color-accent-bright, #d7ceff); font: 500 0.62rem/1.4 var(--font-mono, monospace); letter-spacing: 0.09em; }
+.nv-reward-card p { margin: 0; }
+.nv-reward-card__tiers { display: grid; gap: 0.3rem; margin: 0; padding-left: 1rem; }
+.nv-reward-card__tiers li::marker, .nv-reward-card__tiers strong { color: var(--color-accent-bright, #d7ceff); }
 
 .nv-button { display: inline-flex; min-width: 10rem; min-height: 3.2rem; align-items: center; justify-content: space-between; gap: 1.1rem; padding: 0 1.15rem; border: 1px solid transparent; border-radius: 0.85rem; font-size: 0.82rem; font-weight: 600; box-shadow: 0 0.55rem 1.5rem rgba(8, 4, 16, 0.18); transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
 .nv-button:hover { transform: translateY(-2px); }

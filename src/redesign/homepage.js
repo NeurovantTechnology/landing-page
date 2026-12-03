@@ -103,7 +103,13 @@ export function mountNeurovantHomepage(rootElement) {
                 </section>
                 <aside class="nv-reward-card" aria-label="Referral rewards">
                   <span class="nv-reward-card__eyebrow">REFERRAL REWARDS</span>
-                  <p>Top 3 by verified referrals qualify for rewards, subject to eligibility review. We’ll announce the cutoff date and reward details before awards are made.</p>
+                  <p>Rewards stack by rank and are based on verified referrals, subject to eligibility review.</p>
+                  <ul class="nv-reward-card__tiers">
+                    <li><strong>Top 3:</strong> $25 Amazon gift card each.</li>
+                    <li><strong>Top 10:</strong> One month of free NeuroPortal access with no paid plan, plus additional rewards.</li>
+                    <li><strong>Top 25:</strong> A call with the founders and the chance to feature an appropriate, founder-approved personal message or quote in a dedicated section across NeuroPortal.</li>
+                  </ul>
+                  <p>We’ll announce the cutoff date before awards are made.</p>
                 </aside>
               </div>
             </section>
