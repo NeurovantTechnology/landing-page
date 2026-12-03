@@ -38,7 +38,7 @@ export function mountNeurovantHomepage(rootElement) {
           </div>
           <a href="#team">Team</a>
           <div class="nv-nav-actions">
-            <a class="nv-nav-join" href="#contact">Join the list</a>
+            <a class="nv-nav-join" href="#waitlist-form">Join the list</a>
             <a class="nv-nav-discord" href="https://discord.gg/NQ3qjFDCMn" target="_blank" rel="noopener noreferrer">Discord <span aria-hidden="true">↗</span></a>
             <a class="nv-nav-support" href="https://gofund.me/3c60fae9b" target="_blank" rel="noopener noreferrer"><span class="nv-nav-support__content">Support us! <span aria-hidden="true">↗</span></span></a>
           </div>
@@ -48,26 +48,65 @@ export function mountNeurovantHomepage(rootElement) {
 
     <main class="nv-main" id="main">
       <section class="nv-hero" id="top" aria-labelledby="hero-title">
-        <div class="nv-hero__content">
-          <h1 id="hero-title">Intelligence for<br><span>what comes next.</span></h1>
-          <p>We explore practical ways technology can support attention, movement, and everyday routines through high-performance applications for desktop and mobile.</p>
-          <div class="nv-hero__actions" data-hero-actions></div>
-        </div>
-
-        <div class="nv-hero__mark" aria-hidden="true">
-          <div class="nv-logo-intro__fill-mask">
-            <img class="nv-logo-intro__fill" src="/neurovant-logo.png" alt="" width="1254" height="1254">
+        <div class="nv-hero__layout">
+          <div class="nv-hero__content">
+            <h1 id="hero-title">Intelligence for<br><span>what comes next.</span></h1>
+            <p>We explore practical ways technology can support attention, movement, and everyday routines through high-performance applications for desktop and mobile.</p>
+            <div class="nv-hero__actions" data-hero-actions></div>
           </div>
-          <svg class="nv-logo-intro__outline" viewBox="140 277 1002 783" preserveAspectRatio="none" focusable="false">
-            <defs>
-              <linearGradient id="nv-logo-outline-gradient" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#493dff"></stop>
-                <stop offset="52%" stop-color="#a228eb"></stop>
-                <stop offset="100%" stop-color="#f10ca8"></stop>
-              </linearGradient>
-            </defs>
-            <path d="M 1122 299 L 1119 296 L 1113 295 L 878 418 L 858 431 L 836 449 L 825 460 L 807 485 L 797 506 L 789 538 L 788 585 L 791 608 L 798 637 L 807 664 L 821 697 L 837 728 L 850 748 L 850 752 L 832 738 L 556 469 L 496 418 L 458 396 L 422 382 L 390 374 L 358 370 L 322 369 L 278 373 L 241 381 L 195 396 L 163 410 L 158 419 L 159 1037 L 164 1041 L 173 1039 L 398 930 L 422 913 L 442 893 L 452 879 L 462 860 L 470 832 L 472 815 L 471 779 L 466 749 L 457 713 L 443 669 L 425 625 L 426 624 L 706 922 L 747 962 L 791 994 L 827 1012 L 859 1024 L 905 1035 L 938 1038 L 977 1036 L 1011 1029 L 1039 1019 L 1074 999 L 1098 977 L 1107 965 L 1118 943 L 1123 919 Z" pathLength="1" fill="none" stroke="url(#nv-logo-outline-gradient)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"></path>
-          </svg>
+
+          <div class="nv-hero__waitlist" role="group" aria-label="NeuroPortal waitlist signup, referral leaderboard, and rewards">
+            <section class="nv-waitlist-card" aria-labelledby="waitlist-title">
+              <div class="nv-waitlist-card__topline">
+                <span class="nv-waitlist-card__identity"><span aria-hidden="true">N</span> NEUROPORTAL WAITLIST</span>
+                <span class="nv-waitlist-card__status"><i aria-hidden="true"></i> WAITLIST OPEN</span>
+              </div>
+
+              <div class="nv-waitlist-card__body">
+                <form class="nv-form nv-waitlist-card__form" id="waitlist-form" data-contact-form novalidate>
+                  <div class="nv-waitlist-card__intro">
+                    <p class="nv-waitlist-card__eyebrow">GET ON THE LIST</p>
+                    <h2 id="waitlist-title">Join the waitlist.</h2>
+                    <p>Get updates as NeuroPortal takes shape.</p>
+                  </div>
+                  <label for="display-name">Display name</label>
+                  <p id="name-help">Shown on the referral leaderboard.</p>
+                  <input id="display-name" name="display_name" type="text" maxlength="40" autocomplete="nickname" placeholder="Your name" required aria-describedby="name-help form-status signup-note" aria-invalid="false">
+                  <label for="email">Email address</label>
+                  <p id="email-help">Check your inbox to verify your signup.</p>
+                  <div class="nv-form__control">
+                    <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="email-help form-status signup-note" aria-invalid="false">
+                    <button type="submit">Join the list</button>
+                  </div>
+                  <input type="hidden" name="referral_code" data-referral-code>
+                  <p class="nv-form__status" id="form-status" role="status" aria-live="polite"></p>
+                  <p class="nv-form__privacy" id="signup-note">Your email stays private. Only your display name and verified referrals appear publicly.</p>
+                  <div class="nv-form__referral" data-referral-panel hidden>
+                    <label for="referral-link">Your referral link</label>
+                    <div class="nv-form__control">
+                      <input id="referral-link" data-referral-link readonly aria-label="Your referral link">
+                      <button type="button" data-copy-referral>Copy link</button>
+                    </div>
+                  </div>
+                </form>
+
+                <section class="nv-leaderboard" aria-labelledby="leaderboard-title">
+                  <div class="nv-leaderboard__heading">
+                    <div><p class="nv-leaderboard__eyebrow">The community</p><h3 id="leaderboard-title">Referral leaderboard</h3></div>
+                    <span class="nv-leaderboard__cap">TOP 50</span>
+                  </div>
+                  <ol class="nv-leaderboard__list" data-leaderboard aria-live="polite">
+                    <li class="nv-leaderboard__empty">Loading the leaderboard…</li>
+                  </ol>
+                  <p class="nv-leaderboard__note">Only verified signups count.</p>
+                </section>
+                <aside class="nv-reward-card" aria-label="Referral rewards">
+                  <span class="nv-reward-card__eyebrow">REFERRAL REWARDS</span>
+                  <p>Top 3 by verified referrals qualify for rewards. We’ll announce the date once the leaderboard starts filling.</p>
+                </aside>
+              </div>
+            </section>
+          </div>
         </div>
       </section>
 
@@ -196,58 +235,13 @@ export function mountNeurovantHomepage(rootElement) {
         </div>
       </section>
 
-      <section class="nv-section nv-contact" id="contact" aria-labelledby="contact-title">
-        <div class="nv-shell nv-contact__layout">
-          <div class="nv-contact__copy">
-            <h2 id="contact-title">Join the NeuroPortal<br>waitlist.</h2>
-            <p>NeuroPortal is in development. Join the list for updates as we explore a clearer way to keep track of work scattered across apps.</p>
-            <a class="nv-text-link" href="https://discord.gg/NQ3qjFDCMn" target="_blank" rel="noopener noreferrer">Join our Discord <span aria-hidden="true">↗</span></a>
-          </div>
-          <div class="nv-contact__community">
-            <form class="nv-form" data-contact-form novalidate>
-              <label for="display-name">Display name</label>
-              <p id="name-help">This name may appear on the referral leaderboard.</p>
-              <input id="display-name" name="display_name" type="text" maxlength="40" autocomplete="nickname" placeholder="Your name" required aria-describedby="name-help form-status signup-note" aria-invalid="false">
-              <label for="email">Email address</label>
-              <p id="email-help">Check your email for a sign-in link to verify your signup.</p>
-              <div class="nv-form__control">
-                <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="email-help form-status signup-note" aria-invalid="false">
-                <button type="submit">Join the list <span aria-hidden="true">↗</span></button>
-              </div>
-              <input type="hidden" name="referral_code" data-referral-code>
-              <p class="nv-form__status" id="form-status" role="status" aria-live="polite"></p>
-              <p class="nv-form__privacy" id="signup-note">Your email is private. Only your display name and verified referral count appear publicly.</p>
-              <div class="nv-form__referral" data-referral-panel hidden>
-                <label for="referral-link">Your referral link</label>
-                <div class="nv-form__control">
-                  <input id="referral-link" data-referral-link readonly aria-label="Your referral link">
-                  <button type="button" data-copy-referral>Copy link</button>
-                </div>
-              </div>
-            </form>
-            <section class="nv-leaderboard" aria-labelledby="leaderboard-title">
-              <div class="nv-leaderboard__heading">
-                <div><p class="nv-leaderboard__eyebrow">The community</p><h3 id="leaderboard-title">Referral leaderboard</h3></div>
-                <span class="nv-leaderboard__cap">TOP 50</span>
-              </div>
-              <ol class="nv-leaderboard__list" data-leaderboard aria-live="polite">
-                <li class="nv-leaderboard__empty">Loading the leaderboard…</li>
-              </ol>
-              <p class="nv-leaderboard__note">Only verified signups count.</p>
-            </section>
-            <aside class="nv-reward-card" aria-label="Referral rewards">
-              Top 3 by verified referrals qualify for rewards. We’ll announce the date once the leaderboard starts filling.
-            </aside>
-          </div>
-        </div>
-      </section>
     </main>
 
     <footer class="nv-footer">
       <div class="nv-shell">
         <div class="nv-footer__main">
           <a class="nv-brand nv-brand--footer" href="#top" aria-label="Neurovant Technology home"><img src="/neurovant-logo.png" alt="" width="72" height="44"><span>Neurovant <span>Technology</span></span></a>
-          <nav aria-label="Footer navigation"><a href="#about">About</a><a href="#principles">Our approach</a><a href="#mission-control">Mission Control</a><a href="./projects/neurofit/">Projects</a><a href="#team">Team</a><a href="#contact">Contact</a></nav>
+          <nav aria-label="Footer navigation"><a href="#about">About</a><a href="#principles">Our approach</a><a href="#mission-control">Mission Control</a><a href="./projects/neurofit/">Projects</a><a href="#team">Team</a><a href="#waitlist-form">Waitlist</a></nav>
           <a class="nv-footer__discord" href="https://discord.gg/NQ3qjFDCMn" target="_blank" rel="noopener noreferrer">Discord <span aria-hidden="true">↗</span></a>
         </div>
         <div class="nv-footer__bottom"><span>© <span data-year="2026">2026</span> Neurovant Technology</span><span>Independent team.</span></div>

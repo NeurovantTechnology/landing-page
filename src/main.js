@@ -261,7 +261,7 @@ function handleAuthCallback(session) {
 
   authCallbackPending = false;
   const shouldShowWaitlistForm = authCallbackError || isWaitlistUser;
-  const cleanUrl = `${window.location.pathname}${window.location.search}${shouldShowWaitlistForm ? '#contact' : ''}`;
+  const cleanUrl = `${window.location.pathname}${window.location.search}${shouldShowWaitlistForm ? '#waitlist-form' : ''}`;
   window.history.replaceState(window.history.state, '', cleanUrl);
 
   if (shouldShowWaitlistForm && contactForm instanceof HTMLElement) {
