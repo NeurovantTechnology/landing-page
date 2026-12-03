@@ -1,9 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 
-const viteEnv = /** @type {ImportMeta & {env: {VITE_SUPABASE_URL?: string, VITE_SUPABASE_PUBLISHABLE_KEY?: string, VITE_WAITLIST_REDIRECT_URL?: string}}} */ (import.meta).env;
+/** @typedef {{sitekey: string, theme?: 'light' | 'dark' | 'auto', action?: string, callback?: (token: string) => void, 'expired-callback'?: () => void, 'error-callback'?: () => void}} TurnstileOptions */
+/** @typedef {{render: (container: HTMLElement, options: TurnstileOptions) => string, reset: (widgetId?: string) => void}} TurnstileApi */
+
+const viteEnv = /** @type {ImportMeta & {env: {VITE_SUPABASE_URL?: string, VITE_SUPABASE_PUBLISHABLE_KEY?: string, VITE_WAITLIST_REDIRECT_URL?: string, VITE_TURNSTILE_SITE_KEY?: string}}} */ (import.meta).env;
 const supabaseUrl = viteEnv.VITE_SUPABASE_URL;
 const supabasePublishableKey = viteEnv.VITE_SUPABASE_PUBLISHABLE_KEY;
 const waitlistRedirectBase = viteEnv.VITE_WAITLIST_REDIRECT_URL || 'https://neurovant-technology.com/';
+const turnstileSiteKey = viteEnv.VITE_TURNSTILE_SITE_KEY?.trim() || '';
 const supabase = supabaseUrl && supabasePublishableKey
   ? createClient(supabaseUrl, supabasePublishableKey)
   : null;
@@ -26,6 +30,10 @@ const mobileNavigation = window.matchMedia('(max-width: 50rem)');
 const revealItems = [...document.querySelectorAll('[data-reveal]')];
 const contactForm = document.querySelector('[data-contact-form]');
 const formStatus = document.querySelector('#form-status');
+const turnstileContainer = document.querySelector('[data-turnstile-container]');
+let turnstileToken = '';
+let turnstileWidgetId = '';
+let turnstileLoadFailed = false;
 const authCallbackParams = new URLSearchParams(window.location.hash.slice(1));
 const authCallbackError = authCallbackParams.has('error') || authCallbackParams.has('error_code');
 let authCallbackPending = authCallbackError || authCallbackParams.has('access_token');
@@ -245,11 +253,91 @@ function setFormMessage(message, state = '') {
   }
 }
 
-function handleAuthCallback(session) {
+function renderTurnstileWidget() {
+  if (!(turnstileContainer instanceof HTMLElement) || !turnstileSiteKey) return;
+  const turnstileWindow = /** @type {Window & {turnstile?: TurnstileApi}} */ (window);
+  if (!turnstileWindow.turnstile) {
+    turnstileLoadFailed = true;
+    turnstileContainer.dataset.state = 'error';
+    turnstileContainer.textContent = 'Security verification could not load. Refresh the page to try again.';
+    return;
+  }
+
+  try {
+    turnstileWidgetId = turnstileWindow.turnstile.render(turnstileContainer, {
+      sitekey: turnstileSiteKey,
+      theme: 'dark',
+      action: 'waitlist_signup',
+      callback: (token) => {
+        turnstileToken = String(token || '');
+        turnstileLoadFailed = false;
+        turnstileContainer.dataset.state = turnstileToken ? 'verified' : 'pending';
+      },
+      'expired-callback': () => {
+        turnstileToken = '';
+        turnstileContainer.dataset.state = 'expired';
+      },
+      'error-callback': () => {
+        turnstileToken = '';
+        turnstileLoadFailed = true;
+        turnstileContainer.dataset.state = 'error';
+        turnstileContainer.textContent = 'Security verification failed. Refresh the page to try again.';
+      },
+    });
+  } catch {
+    turnstileLoadFailed = true;
+    turnstileContainer.dataset.state = 'error';
+    turnstileContainer.textContent = 'Security verification could not start. Refresh the page to try again.';
+  }
+}
+
+function initializeTurnstile() {
+  if (!(turnstileContainer instanceof HTMLElement)) return;
+  if (!turnstileSiteKey) {
+    turnstileContainer.textContent = 'Security verification is not configured yet.';
+    turnstileContainer.dataset.state = 'unavailable';
+    return;
+  }
+
+  const turnstileWindow = /** @type {Window & {turnstile?: TurnstileApi}} */ (window);
+  if (turnstileWindow.turnstile) {
+    renderTurnstileWidget();
+    return;
+  }
+
+  const script = document.createElement('script');
+  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  script.async = true;
+  script.defer = true;
+  script.addEventListener('load', renderTurnstileWidget, { once: true });
+  script.addEventListener('error', () => {
+    turnstileLoadFailed = true;
+    turnstileContainer.dataset.state = 'error';
+    turnstileContainer.textContent = 'Security verification could not load. Refresh the page to try again.';
+  }, { once: true });
+  document.head.append(script);
+}
+
+initializeTurnstile();
+
+async function handleAuthCallback(session) {
   if (!authCallbackPending) return;
 
-  const isWaitlistUser = session?.user?.user_metadata?.signup_context === 'waitlist';
   if (!authCallbackError && !session?.user) return;
+
+  authCallbackPending = false;
+  let isWaitlistUser = session?.user?.user_metadata?.signup_context === 'waitlist';
+  if (!authCallbackError && session?.user && supabase) {
+    try {
+      const { data, error } = await supabase.from('waitlist_members')
+        .select('user_id')
+        .eq('user_id', session.user.id)
+        .maybeSingle();
+      if (!error) isWaitlistUser = Boolean(data);
+    } catch {
+      // Keep the Auth metadata fallback if the membership lookup is temporarily unavailable.
+    }
+  }
 
   if (authCallbackError) {
     if (contactForm instanceof HTMLFormElement) contactForm.dataset.formState = 'error';
@@ -259,7 +347,6 @@ function handleAuthCallback(session) {
     setFormMessage('Thank you for signing up on the waitlist! Your email is verified.', 'success');
   }
 
-  authCallbackPending = false;
   const shouldShowWaitlistForm = authCallbackError || isWaitlistUser;
   const cleanUrl = `${window.location.pathname}${window.location.search}${shouldShowWaitlistForm ? '#waitlist-form' : ''}`;
   window.history.replaceState(window.history.state, '', cleanUrl);
@@ -337,6 +424,20 @@ contactForm?.addEventListener('submit', async (event) => {
     return;
   }
 
+  if (!turnstileSiteKey) {
+    contactForm.dataset.formState = 'error';
+    setFormMessage('Secure signup is temporarily unavailable. Please try again later.', 'error');
+    return;
+  }
+
+  if (turnstileLoadFailed || !turnstileToken) {
+    contactForm.dataset.formState = 'error';
+    setFormMessage(turnstileLoadFailed
+      ? 'The security check could not be completed. Refresh the page and try again.'
+      : 'Complete the security check before joining the waitlist.', 'error');
+    return;
+  }
+
   email.value = value;
   email.setAttribute('aria-invalid', 'false');
   contactForm.dataset.formState = 'pending';
@@ -355,6 +456,7 @@ contactForm?.addEventListener('submit', async (event) => {
       email: value,
       options: {
         shouldCreateUser: true,
+        captchaToken: turnstileToken,
         emailRedirectTo: getWaitlistEmailRedirectUrl(),
         data: {
           signup_context: 'waitlist',
@@ -370,6 +472,9 @@ contactForm?.addEventListener('submit', async (event) => {
     contactForm.dataset.formState = 'error';
     setFormMessage('We could not save your email. Please try again.', 'error');
   } finally {
+    turnstileToken = '';
+    const turnstileWindow = /** @type {Window & {turnstile?: TurnstileApi}} */ (window);
+    if (turnstileWidgetId) turnstileWindow.turnstile?.reset(turnstileWidgetId);
     contactForm.removeAttribute('aria-busy');
     if (submitButton instanceof HTMLButtonElement) {
       submitButton.disabled = false;

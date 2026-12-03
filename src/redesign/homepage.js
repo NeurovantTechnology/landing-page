@@ -79,8 +79,9 @@ export function mountNeurovantHomepage(rootElement) {
                     <button type="submit">Join the list</button>
                   </div>
                   <input type="hidden" name="referral_code" data-referral-code>
+                  <div class="nv-form__captcha" data-turnstile-container role="group" aria-label="Spam and referral abuse protection"></div>
                   <p class="nv-form__status" id="form-status" role="status" aria-live="polite"></p>
-                  <p class="nv-form__privacy" id="signup-note">Your email stays private. Only your display name and verified referrals appear publicly.</p>
+                  <p class="nv-form__privacy" id="signup-note">Your email stays private. Only your display name and verified referrals appear publicly. Cloudflare checks signups for abuse.</p>
                   <div class="nv-form__referral" data-referral-panel hidden>
                     <label for="referral-link">Your referral link</label>
                     <div class="nv-form__control">
@@ -102,7 +103,7 @@ export function mountNeurovantHomepage(rootElement) {
                 </section>
                 <aside class="nv-reward-card" aria-label="Referral rewards">
                   <span class="nv-reward-card__eyebrow">REFERRAL REWARDS</span>
-                  <p>Top 3 by verified referrals qualify for rewards. We’ll announce the date once the leaderboard starts filling.</p>
+                  <p>Top 3 by verified referrals qualify for rewards, subject to eligibility review. We’ll announce the cutoff date and reward details before awards are made.</p>
                 </aside>
               </div>
             </section>

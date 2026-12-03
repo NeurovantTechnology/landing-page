@@ -100,8 +100,10 @@
 .nv-waitlist-card .nv-form > #name-help, .nv-waitlist-card .nv-form > #email-help { grid-row: 3; margin-top: 0; font-size: 0.66rem; }
 .nv-waitlist-card .nv-form > #display-name, .nv-waitlist-card .nv-form > .nv-form__control { grid-row: 4; margin-top: 0.3rem; }
 .nv-waitlist-card .nv-form > #form-status, .nv-waitlist-card .nv-form > #signup-note, .nv-waitlist-card .nv-form > .nv-form__referral { grid-column: 1 / -1; }
-.nv-waitlist-card .nv-form > #form-status { grid-row: 5; }
-.nv-waitlist-card .nv-form > #signup-note { grid-row: 6; }
+.nv-waitlist-card .nv-form > .nv-form__captcha { grid-column: 1 / -1; grid-row: 5; min-height: 4.1rem; display: flex; align-items: center; }
+.nv-waitlist-card .nv-form > .nv-form__captcha[data-state="unavailable"], .nv-waitlist-card .nv-form > .nv-form__captcha[data-state="error"] { color: var(--nv-muted); font-size: 0.68rem; line-height: 1.4; }
+.nv-waitlist-card .nv-form > #form-status { grid-row: 6; }
+.nv-waitlist-card .nv-form > #signup-note { grid-row: 7; }
 .nv-waitlist-card .nv-form > p:not(.nv-form__status, .nv-form__privacy) { margin-top: 0.28rem; font-size: 0.74rem; }
 .nv-waitlist-card .nv-form input[type="email"], .nv-waitlist-card .nv-form input[type="text"] { min-height: 2.65rem; margin-top: 0.35rem; font-size: 0.76rem; }
 .nv-waitlist-card .nv-form__control { gap: 0.35rem; margin-top: 0.3rem; }
@@ -287,7 +289,7 @@
   .nv-waitlist-card .nv-form > .nv-waitlist-card__intro,
   .nv-waitlist-card .nv-form > label[for="display-name"], .nv-waitlist-card .nv-form > #name-help, .nv-waitlist-card .nv-form > #display-name,
   .nv-waitlist-card .nv-form > label[for="email"], .nv-waitlist-card .nv-form > #email-help, .nv-waitlist-card .nv-form > .nv-form__control,
-  .nv-waitlist-card .nv-form > #form-status, .nv-waitlist-card .nv-form > #signup-note { grid-column: 1; grid-row: auto; }
+  .nv-waitlist-card .nv-form > .nv-form__captcha, .nv-waitlist-card .nv-form > #form-status, .nv-waitlist-card .nv-form > #signup-note { grid-column: 1; grid-row: auto; }
   .nv-hero__content { max-width: 42rem; }
   .nv-hero h1 { font-size: clamp(2.8rem, 8.2vw, 4rem); }
   .nv-hero__content > p { max-width: 39rem; }

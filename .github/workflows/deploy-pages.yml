@@ -38,6 +38,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://aepiokzkmpqralnvrkvv.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_od7ZnPnQE9XqaJtI53jSLQ_AqwKJ3Km
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
