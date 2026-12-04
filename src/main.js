@@ -243,9 +243,10 @@ if (reducedMotion.matches) {
   revealItems.forEach((item) => revealObserver.observe(item));
 }
 
-function setFormMessage(message, state = '') {
+function setFormMessage(message, state = '', emphasize = false) {
   if (!(formStatus instanceof HTMLElement)) return;
   formStatus.textContent = message;
+  formStatus.toggleAttribute('data-check-email', emphasize);
   if (state) {
     formStatus.dataset.state = state;
   } else {
@@ -467,7 +468,7 @@ contactForm?.addEventListener('submit', async (event) => {
     });
     if (error) throw error;
     contactForm.dataset.formState = 'success';
-    setFormMessage('Thank you for signing up on the waitlist! Check your email to verify your address. Your referral counts after you verify.', 'success');
+    setFormMessage('Thank you for signing up on the waitlist! Check your email to verify your address. Your referral counts after you verify.', 'success', true);
   } catch {
     contactForm.dataset.formState = 'error';
     setFormMessage('We could not save your email. Please try again.', 'error');
