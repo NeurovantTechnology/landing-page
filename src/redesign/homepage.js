@@ -66,8 +66,8 @@ export function mountNeurovantHomepage(rootElement) {
                 <form class="nv-form nv-waitlist-card__form" id="waitlist-form" data-contact-form novalidate>
                   <div class="nv-waitlist-card__intro">
                     <p class="nv-waitlist-card__eyebrow">GET ON THE LIST</p>
-                    <h2 id="waitlist-title">Join the waitlist.</h2>
-                    <p>Get updates as NeuroPortal takes shape.</p>
+                    <h2 id="waitlist-title">Join the NeuroPortal waitlist.</h2>
+                    <p>We’re exploring a daily recap for email, messages, and calendars. Join for updates as we build it.</p>
                   </div>
                   <label for="display-name">Display name</label>
                   <p id="name-help">Shown on the referral leaderboard.</p>
