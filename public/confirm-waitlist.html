@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Confirm your email | NeuroPortal</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { background: #1b1028; color: #fff; margin: 0; padding: 4rem 1.25rem; }
+    main { max-width: 32rem; margin: auto; }
+    button { background: #e3c5ff; color: #1b1028; padding: .75rem 1rem; border: 0; border-radius: .5rem; font: inherit; font-weight: 650; cursor: pointer; }
+    a { color: #e3c5ff; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Confirm your NeuroPortal email</h1>
+    <p id="status">Checking your confirmation link…</p>
+    <button type="button" id="confirm" hidden>Confirm my email</button>
+    <p><a href="/#waitlist-form">Return to the waitlist</a></p>
+    <noscript><p>Enable JavaScript and reopen the link from your email.</p></noscript>
+  </main>
+  <script>
+    (() => {
+      const button = document.getElementById('confirm');
+      const status = document.getElementById('status');
+      let destination;
+      try {
+        const original = new URLSearchParams(location.hash.slice(1)).get('confirmation');
+        const link = new URL(original);
+        const redirect = new URL(link.searchParams.get('redirect_to'));
+        const type = link.searchParams.get('type');
+        if (link.origin !== 'https://aepiokzkmpqralnvrkvv.supabase.co'
+            || link.username || link.password || link.pathname !== '/auth/v1/verify'
+            || !link.searchParams.get('token') || !['signup', 'magiclink', 'email'].includes(type)
+            || redirect.origin !== 'https://neurovant-technology.com' || redirect.username || redirect.password
+            || redirect.pathname !== '/') throw new Error('Invalid confirmation link');
+        destination = link.href;
+      } catch {
+        status.textContent = 'This confirmation link is missing or invalid. Return to the waitlist to request a new one.';
+        return;
+      }
+      history.replaceState(null, '', location.pathname);
+      status.textContent = 'Select the button below to finish confirming your email.';
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        button.disabled = true;
+        status.textContent = 'Confirming your email…';
+        location.replace(destination);
+      }, { once: true });
+    })();
+  </script>
+</body>
+</html>
