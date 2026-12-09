@@ -1,3 +1,4 @@
+/* global document */
 const menuButton = document.querySelector('.menu-toggle');
 const primaryNav = document.querySelector('.primary-nav');
 
