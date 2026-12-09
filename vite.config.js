@@ -15,7 +15,12 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: 'index.html',
-        neurofit: 'projects/neurofit/index.html',
+        about: 'about.html',
+        approach: 'approach.html',
+        missionControl: 'mission-control.html',
+        projects: 'projects.html',
+        team: 'team.html',
+        waitlist: 'waitlist.html',
       },
     },
   },
