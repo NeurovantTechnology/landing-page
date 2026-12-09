@@ -89,14 +89,14 @@ async function showReferralLink(userId) {
   if (!supabase || !(referralPanel instanceof HTMLElement) || !(referralLinkInput instanceof HTMLInputElement)) return;
   const { data } = await supabase.from('waitlist_members').select('referral_code').eq('user_id', userId).maybeSingle();
   if (!data?.referral_code) return;
-  referralLinkInput.value = new URL('/?ref=' + encodeURIComponent(data.referral_code), window.location.origin).toString();
+  referralLinkInput.value = new URL('/waitlist.html?ref=' + encodeURIComponent(data.referral_code), window.location.origin).toString();
   referralPanel.hidden = false;
 }
 
 loadLeaderboard();
 
 function getWaitlistEmailRedirectUrl() {
-  return new URL('/', waitlistRedirectBase).toString();
+  return new URL('/waitlist.html', waitlistRedirectBase).toString();
 }
 
 function setProjectMenu(open, { focusFirst = false, returnFocus = false } = {}) {

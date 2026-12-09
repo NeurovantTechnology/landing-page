@@ -1,24 +1,53 @@
 <!doctype html>
-<html lang="en" class="js">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1b1028">
-  <meta name="description" content="Neurovant Technology is building NeuroPortal, a productivity project for people whose work is scattered across apps. Join the waitlist for updates.">
-  <title>NeuroPortal Waitlist | Neurovant Technology</title>
-  <link rel="icon" href="/neurovant-logo.png" type="image/png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/src/styles/site.css">
-  <link rel="stylesheet" href="/src/styles/polish.css">
+  <meta name="theme-color" content="#210b2e">
+  <title>Neurovant Technology</title>
+  <link rel="stylesheet" href="/site-layout.css">
+  <script src="/site-navigation.js" defer></script>
 </head>
 <body>
-  <div id="homepage-root"></div>
-  <script type="module">
-    import { mountNeurovantHomepage } from './src/redesign/homepage.js';
-    mountNeurovantHomepage(document.querySelector('#homepage-root'));
-    import('./src/main.js');
-  </script>
+  <header class="site-header shell">
+    <a class="brand" href="index.html" aria-label="Neurovant Technology home"><img class="brand-logo" src="neurovant-logo.png" alt=""><span class="brand-name">Neurovant <span>Technology</span></span></a>
+    <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+      <a href="about.html">About</a><a href="approach.html">Our approach</a><a href="mission-control.html">Mission Control</a><a href="projects.html">Projects</a><a href="team.html">Team</a><a class="nav-cta" href="waitlist.html">Join the list</a><a href="https://discord.gg/NQ3qjFDCMn">Discord</a><a href="https://gofund.me/3c60fae9b">Support us!</a>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <h1>Intelligence for what comes next.</h1>
+        <p class="lede">We explore practical ways technology can support attention, movement, and everyday routines through high-performance applications for desktop and mobile.</p>
+        <div class="button-row"><a class="button" href="projects.html">Explore Projects</a><a class="button secondary" href="about.html">About Neurovant</a></div>
+      </div>
+      <aside class="hero-card">
+        <p class="eyebrow">NEUROPORTAL WAITLIST · WAITLIST OPEN</p>
+        <h2>Join the NeuroPortal waitlist.</h2>
+        <p>We’re exploring a daily recap for email, messages, and calendars. Join for updates as we build it.</p>
+        <a class="button" href="waitlist.html">Join the list</a>
+      </aside>
+    </section>
+
+    <section class="section">
+      <div class="card-grid">
+        <a class="card" href="about.html"><p class="eyebrow">About</p><h3>Technology should earn a place in your day.</h3><p>Neurovant Technology is made by two founders exploring small, practical ways technology might be used to create high-performance applications for desktop and mobile.</p></a>
+        <a class="card" href="approach.html"><p class="eyebrow">Our approach</p><h3>Three checks before we keep going.</h3><p>Our principles for deciding whether an idea deserves more of someone’s time.</p></a>
+        <a class="card" href="mission-control.html"><p class="eyebrow">Mission Control</p><h3>Mission Control.</h3><p>See which Neurovant workflows are active and where they are working. This page is a read-only status display; it does not generate or publish work.</p></a>
+        <a class="card" href="projects.html"><p class="eyebrow">Projects</p><h3>NeuroPortal</h3><p>NeuroPortal is exploring whether messages, email, calendars, and screen-time or app-use data could come together in a useful daily and weekly picture.</p></a>
+        <a class="card" href="team.html"><p class="eyebrow">Team</p><h3>People behind the work.</h3></a>
+        <a class="card" href="waitlist.html"><p class="eyebrow">Join the list</p><h3>Join the NeuroPortal waitlist.</h3><p>We’re exploring a daily recap for email, messages, and calendars. Join for updates as we build it.</p></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer shell">
+    <div class="footer-top"><a class="brand" href="index.html"><img class="brand-logo" src="neurovant-logo.png" alt=""><span class="brand-name">Neurovant <span>Technology</span></span></a><nav class="footer-links" aria-label="Footer navigation"><a href="about.html">About</a><a href="approach.html">Our approach</a><a href="mission-control.html">Mission Control</a><a href="projects.html">Projects</a><a href="team.html">Team</a><a href="waitlist.html">Waitlist</a><a href="https://discord.gg/NQ3qjFDCMn">Discord</a></nav></div>
+    <div class="footer-bottom"><p>© 2026 Neurovant Technology</p><p>Independent team</p></div>
+  </footer>
 </body>
 </html>
+

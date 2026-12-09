@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#210b2e">
+  <title>NeuroPortal Waitlist | Neurovant Technology</title>
+  <link rel="stylesheet" href="/site-layout.css">
+  <script src="/site-navigation.js" defer></script>
+</head>
+<body>
+  <header class="site-header shell">
+    <a class="brand" href="index.html" aria-label="Neurovant Technology home"><img class="brand-logo" src="neurovant-logo.png" alt=""><span class="brand-name">Neurovant <span>Technology</span></span></a>
+    <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+      <a href="about.html">About</a><a href="approach.html">Our approach</a><a href="mission-control.html">Mission Control</a><a href="projects.html">Projects</a><a href="team.html">Team</a><a class="nav-cta" href="waitlist.html" aria-current="page">Join the list</a><a href="https://discord.gg/NQ3qjFDCMn">Discord</a><a href="https://gofund.me/3c60fae9b">Support us!</a>
+    </nav>
+  </header>
+  <main class="shell page">
+    <header class="page-heading">
+      <p class="eyebrow">NEUROPORTAL WAITLIST · WAITLIST OPEN</p>
+      <h1>Join the NeuroPortal waitlist.</h1>
+      <p class="lede">We’re exploring a daily recap for email, messages, and calendars. Join for updates as we build it.</p>
+    </header>
+    <section class="section waitlist-layout">
+      <div class="panel">
+        <p class="eyebrow">GET ON THE LIST</p>
+        <form id="waitlist-form" data-contact-form novalidate>
+          <div class="form-grid">
+            <div class="field"><label for="display-name">Display name</label><small id="name-help">Shown on the referral leaderboard.</small><input id="display-name" name="display_name" type="text" maxlength="40" placeholder="Your name" autocomplete="nickname" required aria-describedby="name-help form-status signup-note" aria-invalid="false"></div>
+            <div class="field"><label for="email">Email address</label><small id="email-help">Check your inbox to verify your signup.</small><input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required aria-describedby="email-help form-status signup-note" aria-invalid="false"></div>
+          </div>
+          <div class="turnstile" data-turnstile-container role="group" aria-label="Spam and referral abuse protection"></div>
+          <input type="hidden" name="referral_code" data-referral-code>
+          <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+          <div class="form-actions"><button class="button" type="submit">Join the list</button></div>
+          <div class="referral-panel" data-referral-panel hidden>
+            <label for="referral-link">Your referral link</label>
+            <div class="form-actions"><input id="referral-link" data-referral-link readonly aria-label="Your referral link"><button class="button" type="button" data-copy-referral>Copy link</button></div>
+          </div>
+        </form>
+        <div class="privacy" id="signup-note"><p>Your email stays private. Only your display name and verified referrals appear publicly. Cloudflare checks signups for abuse.</p></div>
+      </div>
+      <div class="panel leaderboard">
+        <div class="leaderboard-top"><div><p class="eyebrow">THE COMMUNITY</p><h2>Referral leaderboard</h2></div><span class="eyebrow">TOP 50</span></div>
+        <ol class="leaderboard-list" data-leaderboard aria-live="polite"><li class="nv-leaderboard__empty">Loading leaderboard…</li></ol>
+        <p class="footnote">Only verified signups count.</p>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">REFERRAL REWARDS</p>
+        <p>Rewards stack by rank and are based on verified referrals, subject to eligibility review.</p>
+        <div class="reward-list">
+          <div class="reward-card"><p><strong>Top 3:</strong> $25 Amazon gift card each.</p></div>
+          <div class="reward-card"><p><strong>Top 10:</strong> One month of free NeuroPortal access with no paid plan, plus additional rewards.</p></div>
+          <div class="reward-card"><p><strong>Top 25:</strong> A call with the founders and the chance to feature an appropriate, founder-approved personal message or quote in a dedicated section across NeuroPortal.</p></div>
+        </div>
+        <p class="footnote">We’ll announce the cutoff date before awards are made.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="footer shell">
+    <div class="footer-top"><a class="brand" href="index.html"><img class="brand-logo" src="neurovant-logo.png" alt=""><span class="brand-name">Neurovant <span>Technology</span></span></a><nav class="footer-links" aria-label="Footer navigation"><a href="index.html">Neurovant Technology</a><a href="about.html">About</a><a href="approach.html">Our approach</a><a href="mission-control.html">Mission Control</a><a href="projects.html">Projects</a><a href="team.html">Team</a><a href="https://discord.gg/NQ3qjFDCMn">Discord</a></nav></div>
+    <div class="footer-bottom"><p>© 2026 Neurovant Technology</p><p>Independent team</p></div>
+  </footer>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
+
