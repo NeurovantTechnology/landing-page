@@ -73,7 +73,7 @@ export function mountNeurovantHomepage(rootElement) {
                   <p id="name-help">Shown on the referral leaderboard.</p>
                   <input id="display-name" name="display_name" type="text" maxlength="40" autocomplete="nickname" placeholder="Your name" required aria-describedby="name-help form-status signup-note" aria-invalid="false">
                   <label for="email">Email address</label>
-                  <p id="email-help">Check your inbox to verify your signup.</p>
+                  <p id="email-help">We’ll send a verification link. Outlook may place it in Junk or Other.</p>
                   <div class="nv-form__control">
                     <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="email-help form-status signup-note" aria-invalid="false">
                     <button type="submit">Join the list</button>

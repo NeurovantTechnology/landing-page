@@ -41,6 +41,7 @@ const leaderboard = document.querySelector('[data-leaderboard]');
 const referralCodeInput = document.querySelector('[data-referral-code]');
 const referralPanel = document.querySelector('[data-referral-panel]');
 const referralLinkInput = document.querySelector('[data-referral-link]');
+let referralLinkLookupFailedUserId = null;
 
 if (referralCodeInput instanceof HTMLInputElement) {
   referralCodeInput.value = new URLSearchParams(window.location.search).get('ref')?.trim().slice(0, 16) ?? '';
@@ -85,12 +86,41 @@ async function loadLeaderboard() {
   });
 }
 
-async function showReferralLink(userId) {
-  if (!supabase || !(referralPanel instanceof HTMLElement) || !(referralLinkInput instanceof HTMLInputElement)) return;
-  const { data } = await supabase.from('waitlist_members').select('referral_code').eq('user_id', userId).maybeSingle();
-  if (!data?.referral_code) return;
-  referralLinkInput.value = new URL('/waitlist.html?ref=' + encodeURIComponent(data.referral_code), window.location.origin).toString();
-  referralPanel.hidden = false;
+async function showReferralLink(user, { reveal = false } = {}) {
+  if (!supabase || !(referralPanel instanceof HTMLElement) || !(referralLinkInput instanceof HTMLInputElement) || !user?.id) return;
+
+  const isWaitlistUser = user.user_metadata?.signup_context === 'waitlist';
+  try {
+    const { data, error } = await supabase.from('waitlist_members')
+      .select('referral_code')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (error || !data?.referral_code) {
+      if (isWaitlistUser) {
+        referralLinkLookupFailedUserId = user.id;
+        setFormMessage('Your email is verified, but we could not load your referral link. Refresh the page to try again.', 'error');
+      }
+      return;
+    }
+
+    referralLinkLookupFailedUserId = null;
+    referralLinkInput.value = new URL('/waitlist.html?ref=' + encodeURIComponent(data.referral_code), window.location.origin).toString();
+    referralPanel.hidden = false;
+    setFormMessage('Your referral link is ready below. Copy it to invite friends.', 'success');
+
+    if (reveal) {
+      requestAnimationFrame(() => referralPanel.scrollIntoView({
+        behavior: reducedMotion.matches ? 'auto' : 'smooth',
+        block: 'nearest',
+      }));
+    }
+  } catch {
+    if (isWaitlistUser) {
+      referralLinkLookupFailedUserId = user.id;
+      setFormMessage('Your email is verified, but we could not load your referral link. Refresh the page to try again.', 'error');
+    }
+  }
 }
 
 loadLeaderboard();
@@ -345,7 +375,13 @@ async function handleAuthCallback(session) {
     setFormMessage('That verification link could not be used. Request a new sign-in link from the waitlist form.', 'error');
   } else if (isWaitlistUser) {
     if (contactForm instanceof HTMLFormElement) contactForm.dataset.formState = 'success';
-    setFormMessage('Thank you for signing up on the waitlist! Your email is verified.', 'success');
+    const referralLinkIsVisible = referralPanel instanceof HTMLElement
+      && !referralPanel.hidden
+      && referralLinkInput instanceof HTMLInputElement
+      && Boolean(referralLinkInput.value);
+    if (referralLinkLookupFailedUserId !== session.user.id && !referralLinkIsVisible) {
+      setFormMessage('Thank you for signing up on the waitlist! Your email is verified.', 'success');
+    }
   }
 
   const shouldShowWaitlistForm = authCallbackError || isWaitlistUser;
@@ -359,12 +395,14 @@ async function handleAuthCallback(session) {
 
 if (supabase) {
   supabase.auth.getSession().then(({ data }) => {
+    const revealReferral = authCallbackPending && !authCallbackError;
     handleAuthCallback(data.session);
-    if (data.session?.user) showReferralLink(data.session.user.id);
+    if (data.session?.user) showReferralLink(data.session.user, { reveal: revealReferral });
   });
   supabase.auth.onAuthStateChange((_event, session) => {
+    const revealReferral = authCallbackPending && !authCallbackError;
     handleAuthCallback(session);
-    if (session?.user) queueMicrotask(() => showReferralLink(session.user.id));
+    if (session?.user) queueMicrotask(() => showReferralLink(session.user, { reveal: revealReferral }));
   });
 }
 if (authCallbackError) handleAuthCallback(null);
@@ -468,7 +506,7 @@ contactForm?.addEventListener('submit', async (event) => {
     });
     if (error) throw error;
     contactForm.dataset.formState = 'success';
-    setFormMessage('Thank you for signing up on the waitlist! Check your email to verify your address. Your referral counts after you verify.', 'success', true);
+    setFormMessage('Thank you for signing up on the waitlist! Use the verification link in your email. If it is missing, check Junk, Spam, or Outlook’s Other folder. Your referral counts after you verify.', 'success', true);
   } catch {
     contactForm.dataset.formState = 'error';
     setFormMessage('We could not save your email. Please try again.', 'error');
