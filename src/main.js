@@ -30,6 +30,7 @@ const mobileNavigation = window.matchMedia('(max-width: 50rem)');
 const revealItems = [...document.querySelectorAll('[data-reveal]')];
 const contactForm = document.querySelector('[data-contact-form]');
 const formStatus = document.querySelector('#form-status');
+const resendConfirmationButton = document.querySelector('[data-resend-confirmation]');
 const turnstileContainer = document.querySelector('[data-turnstile-container]');
 let turnstileToken = '';
 let turnstileWidgetId = '';
@@ -421,6 +422,11 @@ contactForm?.addEventListener('input', () => {
     email.setAttribute('aria-invalid', 'false');
     clearFormError();
   }
+  if (resendConfirmationButton instanceof HTMLButtonElement) {
+    resendConfirmationButton.hidden = true;
+    resendConfirmationButton.disabled = false;
+    resendConfirmationButton.textContent = 'Resend verification email';
+  }
 });
 
 contactForm?.addEventListener('submit', async (event) => {
@@ -430,6 +436,11 @@ contactForm?.addEventListener('submit', async (event) => {
   const displayName = contactForm.querySelector('input[name="display_name"]');
   if (!(email instanceof HTMLInputElement) || !(displayName instanceof HTMLInputElement)) return;
   const submitButton = contactForm.querySelector('button[type="submit"]');
+  if (resendConfirmationButton instanceof HTMLButtonElement) {
+    resendConfirmationButton.hidden = true;
+    resendConfirmationButton.disabled = false;
+    resendConfirmationButton.textContent = 'Resend verification email';
+  }
 
   const value = email.value.trim();
   if (!value) {
@@ -506,7 +517,8 @@ contactForm?.addEventListener('submit', async (event) => {
     });
     if (error) throw error;
     contactForm.dataset.formState = 'success';
-    setFormMessage('Thank you for signing up on the waitlist! Use the verification link in your email. If it is missing, check Junk, Spam, or Outlook’s Other folder. Your referral counts after you verify.', 'success', true);
+    setFormMessage('Almost done. Open the verification email and click Verify to join the waitlist. Referrals count toward rewards only after verification. Check Spam, Junk, or Outlook’s Other folder if needed.', 'success', true);
+    if (resendConfirmationButton instanceof HTMLButtonElement) resendConfirmationButton.hidden = false;
   } catch {
     contactForm.dataset.formState = 'error';
     setFormMessage('We could not save your email. Please try again.', 'error');
@@ -519,6 +531,68 @@ contactForm?.addEventListener('submit', async (event) => {
       submitButton.disabled = false;
       submitButton.textContent = originalButtonLabel;
     }
+  }
+});
+
+
+
+resendConfirmationButton?.addEventListener('click', async () => {
+  if (!(resendConfirmationButton instanceof HTMLButtonElement) || !(contactForm instanceof HTMLFormElement)) return;
+  const email = contactForm.querySelector('input[type="email"]');
+  if (!(email instanceof HTMLInputElement)) return;
+
+  const value = email.value.trim();
+  if (!value || !email.checkValidity()) {
+    email.setAttribute('aria-invalid', 'true');
+    setFormMessage('Enter a valid email address before requesting another verification email.', 'error');
+    email.focus();
+    return;
+  }
+
+  if (!supabase || !turnstileSiteKey) {
+    setFormMessage('Secure email resend is temporarily unavailable. Please try again later.', 'error', true);
+    return;
+  }
+  if (turnstileLoadFailed || !turnstileToken) {
+    setFormMessage(turnstileLoadFailed
+      ? 'The security check could not be completed. Refresh the page and try again.'
+      : 'Complete the security check before requesting another email.', 'error', true);
+    return;
+  }
+
+  contactForm.dataset.formState = 'pending';
+  contactForm.setAttribute('aria-busy', 'true');
+  resendConfirmationButton.disabled = true;
+  resendConfirmationButton.textContent = 'Sending…';
+  setFormMessage('Sending a fresh verification email…', 'pending', true);
+
+  try {
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: value,
+      options: {
+        captchaToken: turnstileToken,
+        emailRedirectTo: getWaitlistEmailRedirectUrl(),
+      },
+    });
+    if (error) throw error;
+    contactForm.dataset.formState = 'success';
+    setFormMessage('If this address has a pending signup, a fresh verification email is on its way. Check Spam, Junk, or Outlook’s Other folder.', 'success', true);
+    resendConfirmationButton.textContent = 'Sent · wait 60 seconds to resend';
+    window.setTimeout(() => {
+      resendConfirmationButton.disabled = false;
+      resendConfirmationButton.textContent = 'Resend verification email';
+    }, 60_000);
+  } catch {
+    contactForm.dataset.formState = 'error';
+    setFormMessage('We could not resend right now. Check the email address or wait a minute before trying again.', 'error', true);
+    resendConfirmationButton.disabled = false;
+    resendConfirmationButton.textContent = 'Resend verification email';
+  } finally {
+    turnstileToken = '';
+    const turnstileWindow = /** @type {Window & {turnstile?: TurnstileApi}} */ (window);
+    if (turnstileWidgetId) turnstileWindow.turnstile?.reset(turnstileWidgetId);
+    contactForm.removeAttribute('aria-busy');
   }
 });
 

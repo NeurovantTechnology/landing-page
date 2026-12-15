@@ -67,13 +67,13 @@ export function mountNeurovantHomepage(rootElement) {
                   <div class="nv-waitlist-card__intro">
                     <p class="nv-waitlist-card__eyebrow">GET ON THE LIST</p>
                     <h2 id="waitlist-title">Join the NeuroPortal waitlist.</h2>
-                    <p>We’re exploring a daily recap for email, messages, and calendars. Join for updates as we build it.</p>
+                    <p>Email verification is required. Open the link we send to activate your signup and count referrals toward rewards.</p>
                   </div>
                   <label for="display-name">Display name</label>
                   <p id="name-help">Shown on the referral leaderboard.</p>
                   <input id="display-name" name="display_name" type="text" maxlength="40" autocomplete="nickname" placeholder="Your name" required aria-describedby="name-help form-status signup-note" aria-invalid="false">
                   <label for="email">Email address</label>
-                  <p id="email-help">We’ll send a verification link. Outlook may place it in Junk or Other.</p>
+                  <p id="email-help">Click the verification link to complete signup. Check Spam, Junk, or Outlook’s Other folder if it’s missing.</p>
                   <div class="nv-form__control">
                     <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="email-help form-status signup-note" aria-invalid="false">
                     <button type="submit">Join the list</button>
@@ -81,6 +81,7 @@ export function mountNeurovantHomepage(rootElement) {
                   <input type="hidden" name="referral_code" data-referral-code>
                   <div class="nv-form__captcha" data-turnstile-container role="group" aria-label="Spam and referral abuse protection"></div>
                   <p class="nv-form__status" id="form-status" role="status" aria-live="polite"></p>
+                  <button class="nv-form__resend" type="button" data-resend-confirmation hidden>Resend verification email</button>
                   <p class="nv-form__privacy" id="signup-note">Your email stays private. Only your display name and verified referrals appear publicly. Cloudflare checks signups for abuse.</p>
                   <div class="nv-form__referral" data-referral-panel hidden>
                     <label for="referral-link">Your referral link</label>
