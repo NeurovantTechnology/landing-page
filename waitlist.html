@@ -21,7 +21,7 @@
     <header class="page-heading">
       <p class="eyebrow">NEUROPORTAL WAITLIST · WAITLIST OPEN</p>
       <h1>Join the NeuroPortal waitlist.</h1>
-      <p class="lede">We’re exploring a daily recap for email, messages, and calendars. Join for updates as we build it.</p>
+      <p class="lede">Join for product updates. You must verify from the email we send to activate your waitlist signup and count referrals toward rewards.</p>
     </header>
     <section class="section waitlist-layout">
       <div class="panel">
@@ -29,12 +29,13 @@
         <form id="waitlist-form" data-contact-form novalidate>
           <div class="form-grid">
             <div class="field"><label for="display-name">Display name</label><small id="name-help">Shown on the referral leaderboard.</small><input id="display-name" name="display_name" type="text" maxlength="40" placeholder="Your name" autocomplete="nickname" required aria-describedby="name-help form-status signup-note" aria-invalid="false"></div>
-            <div class="field"><label for="email">Email address</label><small id="email-help">We’ll send a verification link. Outlook may place it in Junk or Other.</small><input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required aria-describedby="email-help form-status signup-note" aria-invalid="false"></div>
+            <div class="field"><label for="email">Email address</label><small id="email-help">Click the verification link to complete signup. Check Spam, Junk, or Outlook’s Other folder if it’s missing.</small><input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required aria-describedby="email-help form-status signup-note" aria-invalid="false"></div>
           </div>
           <div class="turnstile" data-turnstile-container role="group" aria-label="Spam and referral abuse protection"></div>
           <input type="hidden" name="referral_code" data-referral-code>
           <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
           <div class="form-actions"><button class="button" type="submit">Join the list</button></div>
+          <button class="form-resend" type="button" data-resend-confirmation hidden>Resend verification email</button>
           <div class="referral-panel" data-referral-panel hidden>
             <label for="referral-link">Your referral link</label>
             <div class="form-actions"><input id="referral-link" data-referral-link readonly aria-label="Your referral link"><button class="button" type="button" data-copy-referral>Copy link</button></div>
