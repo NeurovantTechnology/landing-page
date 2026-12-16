@@ -1,0 +1,109 @@
+.referral-card.nv-form__referral,
+.referral-card.referral-panel {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: 0.8rem;
+  margin-top: 1rem;
+  padding: clamp(0.9rem, 2vw, 1.2rem);
+  border: 1px solid transparent;
+  border-radius: 1rem;
+  color: #f4efff;
+  background:
+    linear-gradient(115deg, #21152f, #191324 70%) padding-box,
+    linear-gradient(125deg, #a166ec, #573579 45%, #7156b6) border-box;
+  box-shadow: 0 8px 25px #10091d40, inset 0 1px 0 #e6caff14;
+}
+
+.referral-card[hidden] { display: none; }
+.referral-card__header { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+.referral-card__emblem {
+  display: grid;
+  flex: 0 0 2.65rem;
+  height: 2.65rem;
+  place-items: center;
+  border: 1px solid #b18cff70;
+  border-radius: 0.8rem;
+  background: linear-gradient(145deg, #703ac1, #44236c);
+  color: #f5eaff;
+  box-shadow: 0 0 18px #9a48ef30;
+}
+.referral-card__emblem svg { width: 1.4rem; height: 1.4rem; }
+.referral-card__heading { min-width: 0; }
+.referral-card .referral-card__eyebrow {
+  margin: 0 0 0.2rem;
+  color: #c5a4f3;
+  font-size: 0.64rem;
+  font-weight: 650;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.referral-card__heading h3 { margin: 0; color: #f5efff; font-size: 1.05rem; line-height: 1.25; }
+.referral-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+  padding: 0.32rem 0.55rem;
+  border: 1px solid #68e8a33d;
+  border-radius: 2rem;
+  background: #46d89212;
+  color: #a1efc5;
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+.referral-card__badge i { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: #50e99b; animation: referral-ready 2s ease-out infinite; }
+.referral-card .referral-card__description,
+.referral-card .referral-card__feedback { margin: 0; line-height: 1.55; }
+.referral-card .referral-card__description { color: #c9bbda; font-size: 0.76rem; }
+.referral-card__actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.55rem; }
+.referral-card__url {
+  display: flex;
+  flex: 1 1 13rem;
+  min-width: 0;
+  align-items: center;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #9e81ca59;
+  border-radius: 0.65rem;
+  background: #100d1b;
+  color: #e2d2ff;
+  font-size: 0.73rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  user-select: text;
+}
+.referral-card__url:hover { border-color: #b995f4; color: #fff; }
+.referral-card__copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #b78bff80;
+  border-radius: 0.65rem;
+  background: linear-gradient(120deg, #8738cf, #644be0);
+  color: #fff;
+  font: inherit;
+  font-size: 0.73rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: filter 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+.referral-card__copy:hover { filter: brightness(1.14); box-shadow: 0 0 16px #a05afa45; }
+.referral-card__copy svg { width: 1rem; height: 1rem; }
+.referral-card__copy .referral-card__check-icon,
+.referral-card__copy[data-copied] .referral-card__copy-icon { display: none; }
+.referral-card__copy[data-copied] .referral-card__check-icon { display: block; }
+.referral-card__copy[data-copied] { background: #205d49; border-color: #66d6a1; }
+.referral-card__url:focus-visible, .referral-card__copy:focus-visible { outline: 2px solid #d9baff; outline-offset: 3px; }
+.referral-card .referral-card__feedback { color: #ac9bbb; font-size: 0.65rem; }
+.referral-card:has([data-copied]) .referral-card__feedback { color: #9aefbf; }
+@keyframes referral-ready {
+  0% { box-shadow: 0 0 0 0 #50e99b75; }
+  75%, 100% { box-shadow: 0 0 0 5px #50e99b00; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .referral-card__badge i { animation: none; }
+  .referral-card__copy { transition: none; }
+}

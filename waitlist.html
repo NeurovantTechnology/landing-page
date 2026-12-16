@@ -37,9 +37,25 @@
           <div class="form-actions"><button class="button" type="submit">Join the list</button></div>
           <button class="form-resend" type="button" data-resend-confirmation hidden>Resend verification email</button>
           <button class="form-resend" type="button" data-repair-waitlist hidden>Restore referral link</button>
-          <div class="referral-panel" data-referral-panel hidden>
-            <label for="referral-link">Your referral link</label>
-            <div class="form-actions"><input id="referral-link" data-referral-link readonly aria-label="Your referral link"><button class="button" type="button" data-copy-referral>Copy link</button></div>
+          <div class="referral-panel referral-card" data-referral-panel role="region" aria-labelledby="referral-card-title" hidden>
+            <div class="referral-card__header">
+              <span class="referral-card__emblem" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.7 1.7"/><path d="M14 11a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.7-1.7"/></svg>
+              </span>
+              <div class="referral-card__heading"><p class="referral-card__eyebrow">Referral access</p><h3 id="referral-card-title">Your referral link</h3></div>
+              <span class="referral-card__badge"><i aria-hidden="true"></i>Ready</span>
+            </div>
+            <p class="referral-card__description">Invite friends to join the waitlist. Verified signups count toward your rank.</p>
+            <div class="referral-card__actions">
+              <input id="referral-link" type="hidden" data-referral-link>
+              <a class="referral-card__url" data-referral-url target="_blank" rel="noopener noreferrer"></a>
+              <button class="referral-card__copy" type="button" data-copy-referral>
+                <svg class="referral-card__copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                <svg class="referral-card__check-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+                <span data-copy-label>Copy link</span>
+              </button>
+            </div>
+            <p class="referral-card__feedback" data-referral-feedback role="status" aria-live="polite">Copy the link to share it.</p>
           </div>
         </form>
         <div class="privacy" id="signup-note"><p>Your email stays private. Only your display name and verified referrals appear publicly. Cloudflare checks signups for abuse.</p></div>
