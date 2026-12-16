@@ -21,6 +21,8 @@ export default defineConfig({
         projects: 'projects.html',
         team: 'team.html',
         waitlist: 'waitlist.html',
+        privacy: 'privacy.html',
+        terms: 'terms.html',
       },
     },
   },
