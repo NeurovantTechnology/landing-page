@@ -1,4 +1,4 @@
--- Re-capture waitlist intent when an existing Auth user updates their waitlist
+-- Re-capture waitlist intent when existing Auth users update waitlist
 -- metadata, and when a pending email confirmation completes. This keeps
 -- already-verified users from getting stuck without a referral member row.
 drop trigger if exists on_waitlist_signup_intent_created on auth.users;
