@@ -9,13 +9,14 @@
   <title>Neurovant Technology</title>
   <link rel="stylesheet" href="/site-layout.css">
   <script src="/site-navigation.js" defer></script>
+  <script type="module" src="/src/home-sections.js"></script>
 </head>
 <body>
   <header class="site-header shell">
     <a class="brand" href="index.html" aria-label="Neurovant Technology home"><img class="brand-logo" src="/neurovant-logo.png" alt=""><span class="brand-name">Neurovant <span>Technology</span></span></a>
     <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
     <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
-      <a href="about.html">About</a><a href="approach.html">Our approach</a><a href="mission-control.html">Mission Control</a><a href="projects.html">Projects</a><a href="team.html">Team</a><a class="nav-cta" href="waitlist.html">Join the list</a><a href="https://discord.gg/NQ3qjFDCMn">Discord</a><a href="https://gofund.me/3c60fae9b">Support us!</a>
+      <a href="about.html">About</a><a href="approach.html">Our approach</a><a href="#mission-control">Mission Control</a><a href="projects.html">Projects</a><a href="#team">Team</a><a class="nav-cta" href="waitlist.html">Join the list</a><a href="https://discord.gg/NQ3qjFDCMn">Discord</a><a href="https://gofund.me/3c60fae9b">Support us!</a>
     </nav>
   </header>
 
@@ -34,14 +35,82 @@
       </aside>
     </section>
 
-    <section class="section">
+    <section class="section home-explore" aria-labelledby="explore-title">
+      <div class="home-section-heading">
+        <div><p class="eyebrow">Neurovant / Overview</p><h2 id="explore-title">Explore Neurovant</h2></div>
+        <span class="home-section-index" aria-hidden="true">01 / 03</span>
+      </div>
       <div class="card-grid">
-        <a class="card" href="about.html"><p class="eyebrow">About</p><h3>Technology should earn a place in your day.</h3><p>Neurovant Technology is made by two founders exploring small, practical ways technology might be used to create high-performance applications for desktop and mobile.</p></a>
-        <a class="card" href="approach.html"><p class="eyebrow">Our approach</p><h3>Three checks before we keep going.</h3><p>Our principles for deciding whether an idea deserves more of someone’s time.</p></a>
-        <a class="card" href="mission-control.html"><p class="eyebrow">Mission Control</p><h3>Mission Control.</h3><p>See which Neurovant workflows are active and where they are working. This page is a read-only status display; it does not generate or publish work.</p></a>
-        <a class="card" href="projects.html"><p class="eyebrow">Projects</p><h3>NeuroPortal</h3><p>NeuroPortal is exploring whether messages, email, calendars, and screen-time or app-use data could come together in a useful daily and weekly picture.</p></a>
-        <a class="card" href="team.html"><p class="eyebrow">Team</p><h3>People behind the work.</h3></a>
-        <a class="card" href="waitlist.html"><p class="eyebrow">Join the list</p><h3>Join the NeuroPortal waitlist.</h3><p>We’re exploring a daily recap for email, messages, and calendars. Join for updates as we build it.</p></a>
+        <a class="card home-explore__card" href="about.html"><div class="home-explore__top"><p class="eyebrow">01 / About</p><span aria-hidden="true">↗</span></div><h3>Technology should earn a place in your day.</h3><p>Neurovant Technology is made by two founders exploring small, practical ways technology might be used to create high-performance applications for desktop and mobile.</p></a>
+        <a class="card home-explore__card" href="approach.html"><div class="home-explore__top"><p class="eyebrow">02 / Our approach</p><span aria-hidden="true">↗</span></div><h3>Three checks before we keep going.</h3><p>Our principles for deciding whether an idea deserves more of someone’s time.</p></a>
+        <a class="card home-explore__card" href="projects.html"><div class="home-explore__top"><p class="eyebrow">03 / Projects</p><span aria-hidden="true">↗</span></div><h3>NeuroPortal</h3><p>NeuroPortal is exploring whether messages, email, calendars, and screen-time or app-use data could come together in a useful daily and weekly picture.</p></a>
+        <a class="card home-explore__card" href="waitlist.html"><div class="home-explore__top"><p class="eyebrow">04 / Join the list</p><span aria-hidden="true">↗</span></div><h3>Join the NeuroPortal waitlist.</h3><p>We’re exploring a daily recap for email, messages, and calendars. Join for updates as we build it.</p></a>
+      </div>
+    </section>
+
+    <section class="section home-team" id="team" aria-labelledby="team-title">
+      <div class="home-section-heading">
+        <div><p class="eyebrow">Neurovant / People</p><h2 id="team-title">People behind the work.</h2></div>
+        <span class="home-section-index" aria-hidden="true">02 / 03</span>
+      </div>
+      <div class="home-team__roster">
+        <a class="home-team__person" href="https://discord.com/users/1300212275835043881" target="_blank" rel="noopener noreferrer" aria-label="Open enosh.tech's Discord profile in a new tab">
+          <span class="home-team__avatar" aria-hidden="true"><img src="/founders/enosh-tech.png" alt="" loading="lazy"></span>
+          <span class="home-team__info"><strong>enosh.tech</strong><small>Founder &amp; Developer</small></span>
+          <span class="home-team__arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="home-team__person" href="https://discord.com/users/1480253947984740393" target="_blank" rel="noopener noreferrer" aria-label="Open Jackson.tech's Discord profile in a new tab">
+          <span class="home-team__avatar" aria-hidden="true"><img src="/founders/jackson-tech.png" alt="" loading="lazy"></span>
+          <span class="home-team__info"><strong>Jackson.tech</strong><small>Founder &amp; Marketer</small></span>
+          <span class="home-team__arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="home-team__person" href="https://discord.com/users/1033353984267800576" target="_blank" rel="noopener noreferrer" aria-label="Open SPOONFAM's Discord profile in a new tab">
+          <span class="home-team__avatar" aria-hidden="true"><img src="/founders/spoonfam.png" alt="" loading="lazy"></span>
+          <span class="home-team__info"><strong>SPOONFAM</strong><small>Developer</small></span>
+          <span class="home-team__arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="home-team__person" href="https://discord.com/users/1204912897499598941" target="_blank" rel="noopener noreferrer" aria-label="Open mathewingtonjsebaarionkingcrow's Discord profile in a new tab">
+          <span class="home-team__avatar" aria-hidden="true"><img src="/founders/mathewington.png" alt="" loading="lazy"></span>
+          <span class="home-team__info"><strong>mathewingtonjsebaarionkingcrow</strong><small>Team member</small></span>
+          <span class="home-team__arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="home-team__person" href="https://discord.com/users/1469187539263815750" target="_blank" rel="noopener noreferrer" aria-label="Open Castle_Crashers's Discord profile in a new tab">
+          <span class="home-team__avatar" aria-hidden="true">CC</span>
+          <span class="home-team__info"><strong>Castle_Crashers</strong><small>AI Developer</small></span>
+          <span class="home-team__arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="home-team__person" href="https://discord.com/users/1139290691323838485" target="_blank" rel="noopener noreferrer" aria-label="Open Loji's Discord profile in a new tab">
+          <span class="home-team__avatar" aria-hidden="true">LJ</span>
+          <span class="home-team__info"><strong>Loji</strong><small>Marketer</small></span>
+          <span class="home-team__arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <a class="home-section-link" href="team.html">View team page <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="section home-mission" id="mission-control" aria-labelledby="mission-title">
+      <div class="home-section-heading">
+        <div><p class="eyebrow">Neurovant / Live office</p><h2 id="mission-title">Mission Control.</h2></div>
+        <span class="home-section-index" aria-hidden="true">03 / 03</span>
+      </div>
+      <div class="home-mission__body" data-home-mission>
+        <div class="home-mission__summary">
+          <div class="home-mission__connection"><span class="home-mission__dot" aria-hidden="true"></span><span data-mc-connection>Connecting to the office…</span></div>
+          <div role="status" aria-live="polite"><h3 data-mc-headline>Checking live status</h3><p data-mc-message>Waiting for the scheduled workflow feed.</p></div>
+          <p class="home-mission__meta" data-mc-office-hours></p>
+          <time class="home-mission__meta" data-mc-updated></time>
+          <a class="home-section-link" href="mission-control.html">Open Mission Control <span aria-hidden="true">↗</span></a>
+        </div>
+        <ul class="home-mission__workflows" aria-label="Workflow status">
+          <li data-mc-workflow="marketing"><span><strong data-mc-label>Marketing pipeline</strong><small data-mc-detail>Waiting for live status</small></span><span class="home-mission__state" data-mc-state>Connecting</span></li>
+          <li data-mc-workflow="leads"><span><strong data-mc-label>Lead follow-up</strong><small data-mc-detail>Waiting for live status</small></span><span class="home-mission__state" data-mc-state>Connecting</span></li>
+          <li data-mc-workflow="meetings"><span><strong data-mc-label>Meeting follow-through</strong><small data-mc-detail>Waiting for live status</small></span><span class="home-mission__state" data-mc-state>Connecting</span></li>
+          <li data-mc-workflow="support"><span><strong data-mc-label>Customer support</strong><small data-mc-detail>Waiting for live status</small></span><span class="home-mission__state" data-mc-state>Connecting</span></li>
+          <li data-mc-workflow="projects"><span><strong data-mc-label>Project operations</strong><small data-mc-detail>Waiting for live status</small></span><span class="home-mission__state" data-mc-state>Connecting</span></li>
+          <li data-mc-workflow="research"><span><strong data-mc-label>Research briefing</strong><small data-mc-detail>Waiting for live status</small></span><span class="home-mission__state" data-mc-state>Connecting</span></li>
+          <li data-mc-workflow="administration"><span><strong data-mc-label>Administration review</strong><small data-mc-detail>Waiting for live status</small></span><span class="home-mission__state" data-mc-state>Connecting</span></li>
+          <li data-mc-workflow="website"><span><strong data-mc-label>Website upkeep</strong><small data-mc-detail>Waiting for live status</small></span><span class="home-mission__state" data-mc-state>Connecting</span></li>
+        </ul>
       </div>
     </section>
   </main>
