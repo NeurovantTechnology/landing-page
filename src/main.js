@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import './styles/referral-card.css';
 
 /** @typedef {{sitekey: string, theme?: 'light' | 'dark' | 'auto', action?: string, callback?: (token: string) => void, 'expired-callback'?: () => void, 'error-callback'?: () => void}} TurnstileOptions */
 /** @typedef {{render: (container: HTMLElement, options: TurnstileOptions) => string, reset: (widgetId?: string) => void}} TurnstileApi */
@@ -43,6 +44,10 @@ const leaderboard = document.querySelector('[data-leaderboard]');
 const referralCodeInput = document.querySelector('[data-referral-code]');
 const referralPanel = document.querySelector('[data-referral-panel]');
 const referralLinkInput = document.querySelector('[data-referral-link]');
+const referralUrlDisplay = document.querySelector('[data-referral-url]');
+const referralFeedback = document.querySelector('[data-referral-feedback]');
+const referralCopyButton = document.querySelector('[data-copy-referral]');
+let referralCopyResetTimer = 0;
 let referralLinkLookupFailedUserId = null;
 
 if (referralCodeInput instanceof HTMLInputElement) {
@@ -114,6 +119,10 @@ async function showReferralLink(user, { reveal = false } = {}) {
     referralLinkLookupFailedUserId = null;
     if (referralRecoveryButton instanceof HTMLButtonElement) referralRecoveryButton.hidden = true;
     referralLinkInput.value = new URL('/waitlist.html?ref=' + encodeURIComponent(data.referral_code), window.location.origin).toString();
+    if (referralUrlDisplay instanceof HTMLAnchorElement) {
+      referralUrlDisplay.href = referralLinkInput.value;
+      referralUrlDisplay.textContent = referralLinkInput.value;
+    }
     referralPanel.hidden = false;
     setFormMessage('Your referral link is ready below. Copy it to invite friends.', 'success');
 
@@ -646,10 +655,33 @@ resendConfirmationButton?.addEventListener('click', async () => {
   }
 });
 
-document.querySelector('[data-copy-referral]')?.addEventListener('click', async () => {
+referralCopyButton?.addEventListener('click', async () => {
   if (!(referralLinkInput instanceof HTMLInputElement) || !referralLinkInput.value) return;
-  await navigator.clipboard.writeText(referralLinkInput.value);
-  setFormMessage('Referral link copied.', 'success');
+  const label = referralCopyButton.querySelector('[data-copy-label]');
+  window.clearTimeout(referralCopyResetTimer);
+  try {
+    if (!navigator.clipboard) throw new Error('Clipboard unavailable');
+    await navigator.clipboard.writeText(referralLinkInput.value);
+    referralCopyButton.setAttribute('data-copied', 'true');
+    if (label) label.textContent = 'Copied';
+    if (referralFeedback) referralFeedback.textContent = 'Link copied to clipboard.';
+    referralCopyResetTimer = window.setTimeout(() => {
+      referralCopyButton.removeAttribute('data-copied');
+      if (label) label.textContent = 'Copy link';
+      if (referralFeedback) referralFeedback.textContent = 'Copy the link to share it.';
+    }, 2600);
+  } catch {
+    referralCopyButton.removeAttribute('data-copied');
+    if (label) label.textContent = 'Copy link';
+    if (referralUrlDisplay instanceof HTMLAnchorElement) {
+      const range = document.createRange();
+      range.selectNodeContents(referralUrlDisplay);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
+    if (referralFeedback) referralFeedback.textContent = 'Link selected. Press Ctrl+C or ⌘C to copy.';
+  }
 });
 
 document.querySelectorAll('[data-year]').forEach((year) => {
