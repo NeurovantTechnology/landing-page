@@ -31,6 +31,7 @@ const revealItems = [...document.querySelectorAll('[data-reveal]')];
 const contactForm = document.querySelector('[data-contact-form]');
 const formStatus = document.querySelector('#form-status');
 const resendConfirmationButton = document.querySelector('[data-resend-confirmation]');
+const referralRecoveryButton = document.querySelector('[data-repair-waitlist]');
 const turnstileContainer = document.querySelector('[data-turnstile-container]');
 let turnstileToken = '';
 let turnstileWidgetId = '';
@@ -91,6 +92,7 @@ async function showReferralLink(user, { reveal = false } = {}) {
   if (!supabase || !(referralPanel instanceof HTMLElement) || !(referralLinkInput instanceof HTMLInputElement) || !user?.id) return;
 
   const isWaitlistUser = user.user_metadata?.signup_context === 'waitlist';
+  const isVerifiedWaitlistUser = isWaitlistUser && Boolean(user.email_confirmed_at);
   try {
     const { data, error } = await supabase.from('waitlist_members')
       .select('referral_code')
@@ -100,12 +102,17 @@ async function showReferralLink(user, { reveal = false } = {}) {
     if (error || !data?.referral_code) {
       if (isWaitlistUser) {
         referralLinkLookupFailedUserId = user.id;
-        setFormMessage('Your email is verified, but we could not load your referral link. Refresh the page to try again.', 'error');
+        if (referralRecoveryButton instanceof HTMLButtonElement) referralRecoveryButton.hidden = !isVerifiedWaitlistUser;
+        if (isVerifiedWaitlistUser && resendConfirmationButton instanceof HTMLButtonElement) resendConfirmationButton.hidden = true;
+        setFormMessage(isVerifiedWaitlistUser
+          ? 'Your email is verified, but this account has no referral link yet. Select Restore referral link to repair it.'
+          : 'Verify your email to activate your waitlist signup and referral link.', 'error');
       }
       return;
     }
 
     referralLinkLookupFailedUserId = null;
+    if (referralRecoveryButton instanceof HTMLButtonElement) referralRecoveryButton.hidden = true;
     referralLinkInput.value = new URL('/waitlist.html?ref=' + encodeURIComponent(data.referral_code), window.location.origin).toString();
     referralPanel.hidden = false;
     setFormMessage('Your referral link is ready below. Copy it to invite friends.', 'success');
@@ -119,7 +126,11 @@ async function showReferralLink(user, { reveal = false } = {}) {
   } catch {
     if (isWaitlistUser) {
       referralLinkLookupFailedUserId = user.id;
-      setFormMessage('Your email is verified, but we could not load your referral link. Refresh the page to try again.', 'error');
+      if (referralRecoveryButton instanceof HTMLButtonElement) referralRecoveryButton.hidden = !isVerifiedWaitlistUser;
+      if (isVerifiedWaitlistUser && resendConfirmationButton instanceof HTMLButtonElement) resendConfirmationButton.hidden = true;
+      setFormMessage(isVerifiedWaitlistUser
+        ? 'We could not check your referral link. Select Restore referral link to retry the lookup.'
+        : 'Verify your email to activate your waitlist signup and referral link.', 'error');
     }
   }
 }
@@ -535,6 +546,45 @@ contactForm?.addEventListener('submit', async (event) => {
 });
 
 
+
+referralRecoveryButton?.addEventListener('click', async () => {
+  if (!(referralRecoveryButton instanceof HTMLButtonElement) || !supabase) return;
+  referralRecoveryButton.disabled = true;
+  referralRecoveryButton.textContent = 'Restoring…';
+  setFormMessage('Restoring your referral link…', 'pending');
+
+  try {
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    const user = sessionData.session?.user;
+    if (sessionError || !user || user.user_metadata?.signup_context !== 'waitlist' || !user.email_confirmed_at) {
+      throw new Error('A verified waitlist session is required.');
+    }
+
+    const nameInput = contactForm?.querySelector('input[name="display_name"]');
+    const displayName = String(user.user_metadata.display_name || (nameInput instanceof HTMLInputElement ? nameInput.value : '')).trim();
+    const referralCode = String(user.user_metadata.referral_code || '').trim().toLowerCase();
+    const { data, error } = await supabase.auth.updateUser({
+      data: {
+        signup_context: 'waitlist',
+        display_name: displayName || 'Neurovant member',
+        referral_code: referralCode,
+        waitlist_recovery_requested_at: new Date().toISOString(),
+      },
+    });
+    if (error) throw error;
+
+    const updatedUser = data.user || user;
+    await showReferralLink(updatedUser, { reveal: true });
+    if (!(referralLinkInput instanceof HTMLInputElement) || !referralLinkInput.value) {
+      throw new Error('Referral link is still unavailable.');
+    }
+  } catch {
+    setFormMessage('We could not restore the referral link yet. Please wait a moment and try again.', 'error');
+  } finally {
+    referralRecoveryButton.disabled = false;
+    referralRecoveryButton.textContent = 'Restore referral link';
+  }
+});
 
 resendConfirmationButton?.addEventListener('click', async () => {
   if (!(resendConfirmationButton instanceof HTMLButtonElement) || !(contactForm instanceof HTMLFormElement)) return;

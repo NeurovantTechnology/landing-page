@@ -82,6 +82,7 @@ export function mountNeurovantHomepage(rootElement) {
                   <div class="nv-form__captcha" data-turnstile-container role="group" aria-label="Spam and referral abuse protection"></div>
                   <p class="nv-form__status" id="form-status" role="status" aria-live="polite"></p>
                   <button class="nv-form__resend" type="button" data-resend-confirmation hidden>Resend verification email</button>
+                  <button class="nv-form__resend" type="button" data-repair-waitlist hidden>Restore referral link</button>
                   <p class="nv-form__privacy" id="signup-note">Your email stays private. Only your display name and verified referrals appear publicly. Cloudflare checks signups for abuse.</p>
                   <div class="nv-form__referral" data-referral-panel hidden>
                     <label for="referral-link">Your referral link</label>
