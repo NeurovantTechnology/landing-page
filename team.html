@@ -3,30 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#210b2e">
+  <meta name="theme-color" content="#1d0f33">
   <link rel="icon" href="/neurovant-logo.png" type="image/png">
   <title>Team | Neurovant Technology</title>
   <link rel="stylesheet" href="/site-layout.css">
   <script src="/site-navigation.js" defer></script>
+  <script type="module" src="/src/kinetic-grid.ts"></script>
+  <script type="module" src="/src/smooth-scroll.ts"></script>
+  <script type="module" src="/src/team-avatars.js"></script>
 </head>
 <body>
   <header class="site-header shell">
     <a class="brand" href="index.html" aria-label="Neurovant Technology home"><img class="brand-logo" src="/neurovant-logo.png" alt=""><span class="brand-name">Neurovant <span>Technology</span></span></a>
     <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
-    <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
-      <a href="about.html">About</a><a href="approach.html">Our approach</a><a href="mission-control.html">Mission Control</a><a href="projects.html">Projects</a><a href="team.html" aria-current="page">Team</a><a class="nav-cta" href="waitlist.html">Join the list</a><a href="https://discord.gg/NQ3qjFDCMn">Discord</a><a href="https://gofund.me/3c60fae9b">Support us!</a>
-    </nav>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation"><a href="index.html#explore">Explore</a><a href="mission-control.html">Mission Control</a><a href="team.html" aria-current="page">Team</a><a href="https://discord.gg/NQ3qjFDCMn">Discord</a><a href="https://gofund.me/3c60fae9b">Support us!</a><a class="nav-cta" href="waitlist.html">Join the list</a></nav>
   </header>
   <main class="shell page">
     <header class="page-heading"><h1>People behind the work.</h1></header>
     <section class="section">
-      <div class="profile-list">
-        <a class="profile" href="https://discord.com/users/1300212275835043881" target="_blank" rel="noopener noreferrer">enosh.tech</a>
-        <a class="profile" href="https://discord.com/users/1480253947984740393" target="_blank" rel="noopener noreferrer">Jackson.tech</a>
-        <a class="profile" href="https://discord.com/users/1033353984267800576" target="_blank" rel="noopener noreferrer">SPOONFAM</a>
-        <a class="profile" href="https://discord.com/users/1204912897499598941" target="_blank" rel="noopener noreferrer">mathewingtonjsebaarionkingcrow</a>
-        <a class="profile" href="https://discord.com/users/1469187539263815750" target="_blank" rel="noopener noreferrer">Castle_Crashers</a>
-        <a class="profile" href="https://discord.com/users/1139290691323838485" target="_blank" rel="noopener noreferrer">easportz_69_82115</a>
+      <div class="team-grid">
+        <a class="member s1" data-discord-id="1300212275835043881" href="https://discord.com/users/1300212275835043881" target="_blank" rel="noopener noreferrer" aria-label="Open enosh.tech's Discord profile in a new tab">
+          <span class="member__shape"><span class="member__initial" aria-hidden="true">E</span><img src="/founders/enosh-tech.png" alt="" loading="lazy"></span>
+          <span class="member__name">enosh.tech</span><span class="member__role">Founder &amp; Developer</span>
+        </a>
+        <a class="member s2" data-discord-id="1480253947984740393" href="https://discord.com/users/1480253947984740393" target="_blank" rel="noopener noreferrer" aria-label="Open Jackson.tech's Discord profile in a new tab">
+          <span class="member__shape"><span class="member__initial" aria-hidden="true">J</span><img src="/founders/jackson-tech.png" alt="" loading="lazy"></span>
+          <span class="member__name">Jackson.tech</span><span class="member__role">Founder &amp; Marketer</span>
+        </a>
+        <a class="member s3" data-discord-id="1033353984267800576" href="https://discord.com/users/1033353984267800576" target="_blank" rel="noopener noreferrer" aria-label="Open SPOONFAM's Discord profile in a new tab">
+          <span class="member__shape"><span class="member__initial" aria-hidden="true">S</span><img src="/founders/spoonfam.png" alt="" loading="lazy"></span>
+          <span class="member__name">SPOONFAM</span><span class="member__role">Developer</span>
+        </a>
+        <a class="member s4" data-discord-id="1204912897499598941" href="https://discord.com/users/1204912897499598941" target="_blank" rel="noopener noreferrer" aria-label="Open mathewingtonjsebaarionkingcrow's Discord profile in a new tab">
+          <span class="member__shape"><span class="member__initial" aria-hidden="true">M</span><img src="/founders/mathewington.png" alt="" loading="lazy"></span>
+          <span class="member__name">mathewingtonjsebaarionkingcrow</span><span class="member__role">Team member</span>
+        </a>
+        <a class="member s5" data-discord-id="1469187539263815750" href="https://discord.com/users/1469187539263815750" target="_blank" rel="noopener noreferrer" aria-label="Open Castle_Crashers's Discord profile in a new tab">
+          <span class="member__shape"><span class="member__initial" aria-hidden="true">C</span></span>
+          <span class="member__name">Castle_Crashers</span><span class="member__role">AI Developer</span>
+        </a>
+        <a class="member s6" data-discord-id="1139290691323838485" href="https://discord.com/users/1139290691323838485" target="_blank" rel="noopener noreferrer" aria-label="Open Loji's Discord profile in a new tab">
+          <span class="member__shape"><span class="member__initial" aria-hidden="true">L</span></span>
+          <span class="member__name">Loji</span><span class="member__role">Marketer</span>
+        </a>
       </div>
     </section>
     <section class="section"><h2>Built around real routines.</h2><h2>Shared when there’s something useful to show.</h2><a class="button" href="waitlist.html">Follow the NeuroPortal project</a></section>

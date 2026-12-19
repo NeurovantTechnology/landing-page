@@ -15,3 +15,21 @@ if (menuButton && primaryNav) {
     }
   });
 }
+
+// Frosted nav buttons: the light follows the pointer and the pill tilts toward it, like the hero logo.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(hover: hover)').matches) {
+  document.querySelectorAll('.primary-nav a').forEach(link => {
+    link.addEventListener('pointermove', event => {
+      const box = link.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width;
+      const y = (event.clientY - box.top) / box.height;
+      link.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+      link.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      link.style.setProperty('--ry', ((x - 0.5) * 22).toFixed(1) + 'deg');
+      link.style.setProperty('--rx', ((0.5 - y) * 18).toFixed(1) + 'deg');
+    });
+    link.addEventListener('pointerleave', () => {
+      ['--mx', '--my', '--ry', '--rx'].forEach(p => link.style.removeProperty(p));
+    });
+  });
+}

@@ -42,6 +42,72 @@ function formatUpdatedAt(value) {
   return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 
+const SVG = 'http://www.w3.org/2000/svg';
+const hourLabel = new Intl.DateTimeFormat([], { hour: 'numeric' });
+
+/** Straight-line chart of workflow runs per hour for the last 24 hours, with a hover readout. */
+export function drawRunsChart(root, startTimes) {
+  const figure = root.querySelector('[data-mc-chart]');
+  const svg = figure?.querySelector('svg');
+  const tip = figure?.querySelector('.mc-chart__tip');
+  const empty = figure?.querySelector('.mc-chart__empty');
+  if (!svg || !tip) return;
+
+  const hour = 36e5;
+  const end = Math.floor(Date.now() / hour) * hour;
+  const counts = Array(24).fill(0);
+  for (const s of startTimes) {
+    const i = 23 - Math.floor((end - Math.floor(Date.parse(s) / hour) * hour) / hour);
+    if (i >= 0 && i < 24) counts[i] += 1;
+  }
+  const total = counts.reduce((a, b) => a + b, 0);
+  if (empty) empty.hidden = total > 0;
+  svg.replaceChildren();
+  svg.style.display = total > 0 ? '' : 'none';
+  if (total === 0) return;
+
+  const W = 1200, H = 200, L = 34, R = 10, T = 12, B = 28;
+  const max = Math.max(3, ...counts);
+  const x = (i) => L + (i * (W - L - R)) / 23;
+  const y = (v) => T + (1 - v / max) * (H - T - B);
+  const el = (name, attrs, text) => {
+    const n = document.createElementNS(SVG, name);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text) n.textContent = text;
+    svg.append(n);
+    return n;
+  };
+
+  for (const v of [0, Math.round(max / 2), max]) {
+    el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'mc-grid' });
+    el('text', { x: L - 6, y: y(v) + 3, class: 'mc-axis', 'text-anchor': 'end' }, String(v));
+  }
+  el('text', { x: L, y: H - 6, class: 'mc-axis' }, '24h ago');
+  el('text', { x: W - R, y: H - 6, class: 'mc-axis', 'text-anchor': 'end' }, 'now');
+  const pts = counts.map((v, i) => `${x(i)},${y(v)}`);
+  el('polygon', { points: `${x(0)},${y(0)} ${pts.join(' ')} ${x(23)},${y(0)}`, class: 'mc-area' });
+  el('polyline', { points: pts.join(' '), class: 'mc-line' });
+  const cursor = el('line', { y1: T, y2: H - B, class: 'mc-cursor' });
+  const dot = el('circle', { r: 4, class: 'mc-dot' });
+  cursor.style.opacity = dot.style.opacity = '0';
+
+  const show = (event) => {
+    const box = svg.getBoundingClientRect();
+    const px = ((event.clientX - box.left) / box.width) * W;
+    const i = Math.min(23, Math.max(0, Math.round(((px - L) / (W - L - R)) * 23)));
+    cursor.setAttribute('x1', x(i)); cursor.setAttribute('x2', x(i));
+    dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(counts[i]));
+    cursor.style.opacity = dot.style.opacity = '1';
+    tip.hidden = false;
+    tip.textContent = `${hourLabel.format(end - (23 - i) * hour)} · ${counts[i]} ${counts[i] === 1 ? 'run' : 'runs'}`;
+    tip.style.left = `${(x(i) / W) * 100}%`;
+  };
+  const hide = () => { cursor.style.opacity = dot.style.opacity = '0'; tip.hidden = true; };
+  svg.onpointermove = show;
+  svg.onpointerdown = show;
+  svg.onpointerleave = hide;
+}
+
 export function mountMissionControlStatus(rootElement) {
   if (!(rootElement instanceof HTMLElement)) {
     throw new TypeError('mountMissionControlStatus requires an HTMLElement.');
@@ -62,6 +128,7 @@ export function mountMissionControlStatus(rootElement) {
     if (headline) headline.textContent = 'Status feed is not configured';
     if (message) message.textContent = 'The Neurovant office cannot reach its status service.';
     rootElement.dataset.state = 'disconnected';
+    drawRunsChart(rootElement, []);
     return () => {};
   }
 
@@ -212,6 +279,9 @@ export function mountMissionControlStatus(rootElement) {
       refreshError = false;
     }
     render();
+    const since = new Date(Date.now() - 24 * 36e5).toISOString();
+    const runs = await supabase.from('mission_control_runs').select('started_at').gte('started_at', since).limit(2000);
+    drawRunsChart(rootElement, runs.error ? [] : (runs.data ?? []).map((r) => r.started_at));
   }
 
   const channel = supabase
