@@ -1,4 +1,4 @@
-/* global document */
+/* global document, window */
 const menuButton = document.querySelector('.menu-toggle');
 const primaryNav = document.querySelector('.primary-nav');
 
@@ -17,7 +17,7 @@ if (menuButton && primaryNav) {
 }
 
 // Frosted nav buttons: the light follows the pointer and the pill tilts toward it, like the hero logo.
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(hover: hover)').matches) {
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.matchMedia('(hover: hover)').matches) {
   document.querySelectorAll('.primary-nav a').forEach(link => {
     link.addEventListener('pointermove', event => {
       const box = link.getBoundingClientRect();
