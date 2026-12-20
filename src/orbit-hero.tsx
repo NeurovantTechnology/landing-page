@@ -151,16 +151,9 @@ export function OrbitHero({ ringSeconds = 46 }: { ringSeconds?: number }) {
   return (
     <section ref={root} className="oh" aria-labelledby="oh-title">
       <div className="oh-stage" aria-hidden="false">
+        <div className="fx">
         <h1 className="abs h1" id="oh-title"><span className="l1">A clearer view</span><span className="l2">of your digital day.</span></h1>
         <div className="abs cta"><WaitlistPanel s={wl} hostIndex={0} /></div>
-
-        <div className="abs scene" aria-hidden="true"><div className="world">
-          <div className="logo3d" ref={logoRef} aria-hidden="true">
-            {Array.from({ length: 14 }, (_, i) => <img key={i} src="/neurovant-logo.png" alt="" style={{ transform: `translateZ(${-56 + i * 4}px)`, filter: i < 13 ? `brightness(${0.35 + i * 0.03})` : undefined }} />)}
-          </div>
-          <div className="ringwrap"><div className="orb"><div className="spin" ref={spinRef} /></div></div>
-        </div></div>
-
         <div className="card cardL side-l"><div className="float card" style={{ position: "absolute", inset: 0, boxShadow: "none", background: "transparent" }}>
           <span className="wave"><b /><b /><b /><b /><b /></span>
           <h4>One recap,<br />every morning.</h4>
@@ -171,6 +164,14 @@ export function OrbitHero({ ringSeconds = 46 }: { ringSeconds?: number }) {
           <h4>Be first<br />to try it.</h4>
           <p>Join the waitlist and<br />get early updates.</p>
         </div></a>
+        </div>
+
+        <div className="abs scene" aria-hidden="true"><div className="world">
+          <div className="logo3d" ref={logoRef} aria-hidden="true">
+            {Array.from({ length: 14 }, (_, i) => <img key={i} src="/neurovant-logo.png" alt="" style={{ transform: `translateZ(${-56 + i * 4}px)`, filter: i < 13 ? `brightness(${0.35 + i * 0.03})` : undefined }} />)}
+          </div>
+          <div className="ringwrap"><div className="orb"><div className="spin" ref={spinRef} /></div></div>
+        </div></div>
 
         <div className="ico-layer" aria-hidden="true">
           {ICONS.map((ic, i) => (

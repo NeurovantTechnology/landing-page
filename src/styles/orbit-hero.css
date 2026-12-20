@@ -180,9 +180,12 @@
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
     .oh .ico { animation: oh-ico-in linear both, oh-bob var(--t, 6s) ease-in-out var(--d, 0s) infinite; animation-timeline: scroll(root block), auto; animation-range: 0 70vh, normal; }
-    .oh .oh-stage { animation: oh-clump linear both; animation-timeline: scroll(root block); animation-range: 0 95vh; transform-origin: 50% 55%; }
+    .oh .fx, .oh .scene { animation: oh-clump linear both; animation-timeline: scroll(root block); animation-range: 0 95vh; transform-origin: 50% 62%; }
   }
 }
 @keyframes oh-ico-in { 0% { translate: 0 0; scale: 1; opacity: 1; } 60% { translate: calc(var(--dx) * .8) calc(var(--dy) * .8); scale: .7; opacity: 1; } 100% { translate: var(--dx) var(--dy); scale: .1; opacity: 0; } }
 @keyframes oh-clump { 0%, 25% { scale: 1; translate: 0 0; opacity: 1; } 100% { scale: .12; translate: 0 120px; opacity: 0; } }
 .oh .wl-sub, .oh .oh-mobile h1 { text-wrap: balance; }
+
+.oh .fx { position: absolute; inset: 0; pointer-events: none; }
+.oh .fx > * { pointer-events: auto; }
