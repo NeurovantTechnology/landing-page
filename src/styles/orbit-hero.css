@@ -4,7 +4,7 @@
 @font-face { font-family: "Orbit Newsreader"; font-style: italic; font-display: swap; font-weight: 400; src: url("/fonts/newsreader-italic-400.woff2") format("woff2"); }
 
 /* The design is a fixed 1440x900 stage, scaled to the section width. */
-.oh { --oh-s: 1; --ex: 0px; position: relative; isolation: isolate; contain: paint; width: 100%; height: calc(900px * var(--oh-s)); overflow: hidden; color: #f4edfd; }
+.oh { --oh-s: 1; --ex: 0px; position: relative; width: 100%; height: calc(900px * var(--oh-s)); overflow: hidden; color: #f4edfd; }
 .oh .oh-stage { position: absolute; left: 50%; top: -81px; margin-left: -720px; width: 1440px; height: 981px; transform: scale(var(--oh-s)); transform-origin: 50% 0; font-family: "Orbit Inter", Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; line-height: normal; letter-spacing: normal; text-align: left; font-weight: 400; }
 .oh .abs { position: absolute; }
 .oh a { color: inherit; text-decoration: none; }
@@ -180,7 +180,7 @@
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
     .oh .ico { animation: oh-ico-in linear both, oh-bob var(--t, 6s) ease-in-out var(--d, 0s) infinite; animation-timeline: scroll(root block), auto; animation-range: 0 70vh, normal; }
-    .oh .fx, .oh .scene { animation: oh-clump linear both; animation-timeline: scroll(root block); animation-range: 0 95vh; transform-origin: 50% 62%; }
+    .oh .fx { animation: oh-clump linear both; animation-timeline: scroll(root block); animation-range: 0 95vh; transform-origin: 50% 62%; }
   }
 }
 @keyframes oh-ico-in { 0% { translate: 0 0; scale: 1; opacity: 1; } 60% { translate: calc(var(--dx) * .8) calc(var(--dy) * .8); scale: .7; opacity: 1; } 100% { translate: var(--dx) var(--dy); scale: .1; opacity: 0; } }
