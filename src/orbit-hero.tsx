@@ -43,7 +43,7 @@ function inner(k: string, x: any, W: string, H: number) {
       '<div class="pn glass" style="' + size + '"><div class="ct"><i class="' + x[0] + '">' + CHAT + '</i><b style="top:' +
       (H / 2 - 21) + 'px">' + x[1] + '</b><small style="top:' + (H / 2 + 4) + 'px">' + x[2] + "</small></div></div>"
     );
-  if (k === "tile") return '<div class="pn tile ph' + x + '" style="' + size + "background-image:linear-gradient(135deg,rgba(139,75,232,.5),rgba(53,29,89,.62)),url(/images/orbit/orbit-" + x + '.jpg)"></div>';
+  if (k === "tile") return '<div class="pn tile ph' + x + '" style="' + size + "background-image:linear-gradient(135deg,rgba(139,75,232,.5),rgba(53,29,89,.62)),url(/images/orbit/orbit-" + x + 't.jpg)"></div>';
   return '<div class="pn ' + k + '" style="' + size + '"></div>';
 }
 
@@ -112,7 +112,7 @@ export function OrbitHero({ ringSeconds = 46 }: { ringSeconds?: number }) {
     const rootEl = root.current!, spin = spinRef.current!;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) rootEl.classList.add("still");
-    const R = 339, MAXSTEP = 3.4, SPEED = 360 / ringSeconds;
+    const R = 339, MAXSTEP = 5, SPEED = 360 / ringSeconds;
     spin.innerHTML = "";
     const panels = P.map((p) => {
       const phi = p[0], arc = p[1], y = p[2], H = p[3], k = p[4], n = Math.ceil(arc / MAXSTEP), d = arc / n, rad = Math.PI / 180,
@@ -168,7 +168,7 @@ export function OrbitHero({ ringSeconds = 46 }: { ringSeconds?: number }) {
 
         <div className="abs scene" aria-hidden="true"><div className="world">
           <div className="logo3d" ref={logoRef} aria-hidden="true">
-            {Array.from({ length: 14 }, (_, i) => <img key={i} src="/neurovant-logo.png" alt="" style={{ transform: `translateZ(${-56 + i * 4}px)`, filter: i < 13 ? `brightness(${0.35 + i * 0.03})` : undefined }} />)}
+            {Array.from({ length: 14 }, (_, i) => <img key={i} src={i < 13 ? `/neurovant-logo-d${i < 5 ? 1 : i < 9 ? 2 : 3}.png` : "/neurovant-logo.png"} alt="" style={{ transform: `translateZ(${-56 + i * 4}px)` }} />)}
           </div>
           <div className="ringwrap"><div className="orb"><div className="spin" ref={spinRef} /></div></div>
         </div></div>
