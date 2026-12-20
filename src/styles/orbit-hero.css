@@ -4,7 +4,7 @@
 @font-face { font-family: "Orbit Newsreader"; font-style: italic; font-display: swap; font-weight: 400; src: url("/fonts/newsreader-italic-400.woff2") format("woff2"); }
 
 /* The design is a fixed 1440x900 stage, scaled to the section width. */
-.oh { --oh-s: 1; --ex: 0px; position: relative; width: 100%; height: calc(900px * var(--oh-s)); overflow: hidden; color: #f4edfd; }
+.oh { --oh-s: 1; --ex: 0px; position: relative; isolation: isolate; contain: paint; width: 100%; height: calc(900px * var(--oh-s)); overflow: hidden; color: #f4edfd; }
 .oh .oh-stage { position: absolute; left: 50%; top: -81px; margin-left: -720px; width: 1440px; height: 981px; transform: scale(var(--oh-s)); transform-origin: 50% 0; font-family: "Orbit Inter", Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; line-height: normal; letter-spacing: normal; text-align: left; font-weight: 400; }
 .oh .abs { position: absolute; }
 .oh a { color: inherit; text-decoration: none; }
@@ -124,24 +124,30 @@
 .oh.still .lines .pulse { display: none; }
 @media (prefers-reduced-motion: reduce) { .oh *, .oh *::before { animation: none !important; } .oh .lines .pulse { display: none; } }
 
-/* phones: the 1440px stage would shrink to unreadable text, so show a simple stacked hero instead */
-@media (max-width: 760px) {
-  .oh { height: auto !important; overflow: visible; }
-  .oh .oh-stage { display: none; }
-  .oh .oh-mobile { display: block; padding: 3rem 0 2.5rem; text-align: center; font-family: "Orbit Inter", Inter, system-ui, sans-serif; }
-  .oh .oh-mobile .status { position: static; justify-content: center; margin-bottom: 1.25rem; animation: none; }
-  .oh .oh-mobile h1 { margin: 0 0 1rem; font-family: "Orbit Newsreader", Newsreader, Georgia, serif; font-size: clamp(2.6rem, 13vw, 3.6rem); font-weight: 500; line-height: 1; letter-spacing: -.04em; color: #f4edfd; }
+/* phones/tablets: headline + signup on top, then the real 3D logo and orbit ring cropped out of the stage and scaled to fit */
+@media (max-width: 900px) {
+  .oh { height: auto !important; overflow: hidden; display: flex; flex-direction: column; }
+  .oh .oh-mobile { order: 1; display: block; padding: 3rem 0 .5rem; text-align: center; font-family: "Orbit Inter", Inter, system-ui, sans-serif; }
+  .oh .oh-mobile h1 { margin: 0 auto 1rem; max-width: 15ch; font-family: "Orbit Newsreader", Newsreader, Georgia, serif; font-size: clamp(2.6rem, 13vw, 3.6rem); font-weight: 500; line-height: 1; letter-spacing: -.04em; color: #f4edfd; }
   .oh .oh-mobile h1 .l2 { font-style: italic; font-weight: 400; }
-  .oh .oh-mobile .sub { position: static; margin: 0 auto 1.5rem; max-width: 26rem; font-size: 1rem; line-height: 1.6; animation: none; }
-  .oh .oh-mobile__btns { display: flex; flex-direction: column; gap: .7rem; max-width: 20rem; margin: 0 auto; }
-  .oh .oh-mobile .btn { position: static; width: auto; animation: none; }
+  .oh .oh-stage { order: 2; position: relative; left: auto; top: auto; margin: calc(-35px * var(--mv, .5)) 0 0; width: 100%; height: calc(450px * var(--mv, .5)); transform: none; overflow: hidden; }
+  .oh .oh-stage .h1, .oh .oh-stage .cta, .oh .oh-stage .card { display: none; }
+  .oh .oh-stage .scene, .oh .oh-stage .ico-layer { transform-origin: 0 0; scale: var(--mv, .5); translate: calc(-340px * var(--mv, .5)) calc(-455px * var(--mv, .5)); }
+  .oh .ico.side-l, .oh .ico.side-r { translate: 0 0; }
+  .oh .ico:nth-child(1) { left: 1010px !important; top: 480px !important; }
+  .oh .ico:nth-child(2) { left: 385px !important; top: 470px !important; }
+  .oh .ico:nth-child(3) { left: 375px !important; top: 740px !important; }
+  .oh .ico:nth-child(4) { left: 1030px !important; top: 730px !important; }
+  .oh .ico:nth-child(5) { left: 360px !important; top: 600px !important; }
+  .oh .ico:nth-child(6) { left: 1060px !important; top: 600px !important; }
+  .oh .ico:nth-child(7) { left: 850px !important; top: 835px !important; }
 }
 
 /* waitlist flow: panes cross-fade with a blur so each step melts into the next */
 .oh .cta { left: 0; right: 0; top: 352px; height: 180px; }
 .oh .wl { position: relative; width: 100%; height: 100%; display: grid; justify-items: center; text-align: center; }
 .oh .pane { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; width: 100%; opacity: 0; filter: blur(14px); transform: translateY(10px); visibility: hidden; pointer-events: none; transition: opacity .6s ease, filter .6s ease, transform .6s ease, visibility 0s linear .6s; }
-.oh .pane.on { opacity: 1; filter: blur(0); transform: none; visibility: visible; pointer-events: auto; transition: opacity .8s ease .35s, filter .8s ease .35s, transform .8s ease .35s, visibility 0s; }
+.oh .pane.on { opacity: 1; filter: none; transform: none; visibility: visible; pointer-events: auto; transition: opacity .8s ease .35s, filter .8s ease .35s, transform .8s ease .35s, visibility 0s; }
 .oh .wl-title { margin: 0 0 6px; font-family: "Orbit Newsreader", Newsreader, Georgia, serif; font-style: italic; font-weight: 400; font-size: 54px; line-height: 1.05; letter-spacing: -.04em; color: #f4edfd; font-variation-settings: 'opsz' 72; }
 .oh .wl-sub { margin: 0 0 18px; max-width: 520px; font-size: 16.5px; line-height: 23px; color: #ccb3f1; letter-spacing: -.01em; }
 .oh .wl-form, .oh .wl-row { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; }
@@ -158,7 +164,7 @@
 .oh .wl-status[data-kind="error"] { color: #ffc2c2; }
 @media (prefers-reduced-motion: reduce) { .oh .pane, .oh .pane.on { transition: opacity .01s, visibility 0s; filter: none; transform: none; } }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .oh .oh-mobile .cta { position: static; height: auto; margin-top: 1rem; }
   .oh .oh-mobile .wl { height: auto; }
   .oh .oh-mobile .wl-title { font-size: clamp(2.2rem, 11vw, 3rem); }
@@ -172,10 +178,11 @@
 /* scroll-driven collapse: icons pull into the logo, then the whole hero shrinks away.
    Runs on the compositor (scale/translate/opacity only), no JS. */
 @supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 761px) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
     .oh .ico { animation: oh-ico-in linear both, oh-bob var(--t, 6s) ease-in-out var(--d, 0s) infinite; animation-timeline: scroll(root block), auto; animation-range: 0 70vh, normal; }
     .oh .oh-stage { animation: oh-clump linear both; animation-timeline: scroll(root block); animation-range: 0 95vh; transform-origin: 50% 55%; }
   }
 }
 @keyframes oh-ico-in { 0% { translate: 0 0; scale: 1; opacity: 1; } 60% { translate: calc(var(--dx) * .8) calc(var(--dy) * .8); scale: .7; opacity: 1; } 100% { translate: var(--dx) var(--dy); scale: .1; opacity: 0; } }
 @keyframes oh-clump { 0%, 25% { scale: 1; translate: 0 0; opacity: 1; } 100% { scale: .12; translate: 0 120px; opacity: 0; } }
+.oh .wl-sub, .oh .oh-mobile h1 { text-wrap: balance; }

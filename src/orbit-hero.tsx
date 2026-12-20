@@ -68,6 +68,7 @@ export function OrbitHero({ ringSeconds = 46 }: { ringSeconds?: number }) {
       const availH = Math.max(560, window.innerHeight - 104);
       const sc = Math.max(0.35, Math.min(w / 1440, availH / 900));
       el.style.setProperty("--oh-s", String(sc));
+      el.style.setProperty("--mv", String(Math.min(1.2, w / 760))); // phone/tablet: the ring + logo window is 760 stage-px wide
       el.style.setProperty("--ex", Math.max(0, (w / sc - 1440) / 2).toFixed(1) + "px");
       el.style.height = Math.round(900 * sc) + "px";
     };
