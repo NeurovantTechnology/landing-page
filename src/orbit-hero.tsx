@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles/orbit-hero.css";
 import { useHeroWaitlist, WaitlistPanel } from "./hero-waitlist";
+import { getTier, reportFrame, subscribeTier } from "./perf-tier";
 
 // Layout and motion adapted from the "orbit cards" hero. The photo and avatars are left out; every
 // image slot is a placeholder gradient until real art exists.
@@ -71,6 +72,7 @@ export function OrbitHero({ ringSeconds = 46 }: { ringSeconds?: number }) {
       el.style.setProperty("--mv", String(Math.min(1.2, w / 760))); // phone/tablet: the ring + logo window is 760 stage-px wide
       el.style.setProperty("--ex", Math.max(0, (w / sc - 1440) / 2).toFixed(1) + "px");
       el.style.height = Math.round(900 * sc) + "px";
+      el.parentElement!.style.minHeight = ""; // the pre-mount reservation (index.html) is no longer needed
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -79,40 +81,18 @@ export function OrbitHero({ ringSeconds = 46 }: { ringSeconds?: number }) {
     return () => { ro.disconnect(); window.removeEventListener("resize", fit); };
   }, []);
 
-  // The logo turns toward the pointer; with no pointer it sways gently on its own.
+  // Ring + logo motion, driven by one loop that only runs while the hero is on screen and the tab is visible.
+  //  - The ring spins with a Web Animation (compositor thread, no per-frame JS); the loop only refreshes each
+  //    panel's dimming a few times a second, and only when the value actually changed.
+  //  - The logo turns toward the pointer (or sways gently when there is none).
+  //  - Panels are cut into thin strips on a cylinder (R); fewer strips on slow devices (see perf-tier).
+  const tier = useSyncExternalStore(subscribeTier, getTier);
   useLayoutEffect(() => {
-    const logo = logoRef.current!;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let nx = 0, ny = 0, active = false, ry = 0, rx = 0, raf = 0;
-    const move = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
-      nx = (e.clientX / window.innerWidth) * 2 - 1;
-      ny = (e.clientY / window.innerHeight) * 2 - 1;
-      active = true;
-    };
-    const leave = () => { active = false; };
-    window.addEventListener("pointermove", move, { passive: true });
-    document.addEventListener("mouseleave", leave);
-    const t0 = performance.now();
-    const tick = (now: number) => {
-      const t = (now - t0) / 1000;
-      const tx = active ? nx * 32 : Math.sin(t * 0.7) * 18;
-      const ty = active ? -ny * 20 : Math.cos(t * 0.5) * 4;
-      ry += (tx - ry) * 0.07;
-      rx += (ty - rx) * 0.07;
-      logo.style.transform = "rotateY(" + ry.toFixed(2) + "deg) rotateX(" + rx.toFixed(2) + "deg)";
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", move); document.removeEventListener("mouseleave", leave); };
-  }, []);
-
-  // A ring of curved glass panels. Each panel is cut into thin vertical strips placed on a cylinder (R).
-  useLayoutEffect(() => {
-    const rootEl = root.current!, spin = spinRef.current!;
+    const rootEl = root.current!, spin = spinRef.current!, logo = logoRef.current!;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) rootEl.classList.add("still");
-    const R = 339, MAXSTEP = 5, SPEED = 360 / ringSeconds;
+    const low = tier === "low";
+    const R = 339, MAXSTEP = low ? 8 : 5, SPEED = 360 / ringSeconds, DIM_MS = low ? 125 : 50;
     spin.innerHTML = "";
     const panels = P.map((p) => {
       const phi = p[0], arc = p[1], y = p[2], H = p[3], k = p[4], n = Math.ceil(arc / MAXSTEP), d = arc / n, rad = Math.PI / 180,
@@ -127,26 +107,78 @@ export function OrbitHero({ ringSeconds = 46 }: { ringSeconds?: number }) {
       }
       el.innerHTML = html;
       spin.appendChild(el);
-      return { el, phi };
+      return { el, phi, o: -1, br: -1 };
     });
     const ss = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
-    // Panels never vanish: as one swings behind the ring it dims smoothly. (Blur is avoided: it shows seams between the strips.)
-    const place = (a: number) => {
-      spin.style.transform = "rotateY(" + a.toFixed(2) + "deg)";
-      panels.forEach((p) => {
+    // Panels never vanish: as one swings behind the ring they dim smoothly. (Blur is avoided: it shows seams between the strips.)
+    // Values are rounded to 1/64 so a panel is only restyled when the change could be seen.
+    const dim = (a: number) => {
+      for (const p of panels) {
         const f = ss(-0.7, 0.55, Math.cos(((p.phi + a) * Math.PI) / 180));
-        p.el.style.setProperty("--o", (0.42 + 0.58 * f).toFixed(3));
-        p.el.style.setProperty("--br", (0.5 + 0.5 * f).toFixed(3));
-      });
+        const o = Math.round((0.42 + 0.58 * f) * 64) / 64, br = Math.round((0.5 + 0.5 * f) * 64) / 64;
+        if (o !== p.o) { p.o = o; p.el.style.setProperty("--o", String(o)); }
+        if (br !== p.br) { p.br = br; p.el.style.setProperty("--br", String(br)); }
+      }
     };
-    place(0);
+    dim(0);
     if (reduce) return;
-    let raf = 0;
+
+    const spinAnim = spin.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(360deg)" }], { duration: ringSeconds * 1000, iterations: Infinity });
+    let nx = 0, ny = 0, pointer = false, ry = 0, rx = 0, raf = 0, lastDim = -1e9, last = 0, running = false;
+    const move = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      nx = (e.clientX / window.innerWidth) * 2 - 1;
+      ny = (e.clientY / window.innerHeight) * 2 - 1;
+      pointer = true;
+    };
+    const leave = () => { pointer = false; };
+    window.addEventListener("pointermove", move, { passive: true });
+    document.addEventListener("mouseleave", leave);
+
     const t0 = performance.now();
-    const f = (now: number) => { place(((now - t0) / 1000) * SPEED); raf = requestAnimationFrame(f); };
-    f(t0);
-    return () => cancelAnimationFrame(raf);
-  }, [ringSeconds]);
+    let wrote = 0;
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (last) reportFrame(now - last);
+      last = now;
+      // The sway is slow, so 30 updates a second look the same as 120; following the pointer gets up to 60.
+      const dt = now - wrote;
+      if (dt < (pointer ? 15 : 33)) return;
+      wrote = now;
+      const s = (now - t0) / 1000;
+      const tx = pointer ? nx * 32 : Math.sin(s * 0.7) * 18;
+      const ty = pointer ? -ny * 20 : Math.cos(s * 0.5) * 4;
+      const k = 1 - Math.pow(0.93, Math.min(dt, 100) / 16.667); // same easing as before, independent of frame rate
+      ry += (tx - ry) * k;
+      rx += (ty - rx) * k;
+      logo.style.transform = "rotateY(" + ry.toFixed(2) + "deg) rotateX(" + rx.toFixed(2) + "deg)";
+      if (now - lastDim >= DIM_MS) {
+        lastDim = now;
+        dim((((Number(spinAnim.currentTime) || 0) / 1000) * SPEED) % 360);
+      }
+    };
+    let onScreen = true;
+    const sync = () => {
+      const run = onScreen && !document.hidden;
+      if (run === running) return;
+      running = run;
+      rootEl.classList.toggle("oh--paused", !run);
+      if (run) { spinAnim.play(); last = 0; raf = requestAnimationFrame(tick); }
+      else { spinAnim.pause(); cancelAnimationFrame(raf); }
+    };
+    const io = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; sync(); });
+    io.observe(rootEl);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      spinAnim.cancel();
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("pointermove", move);
+      document.removeEventListener("mouseleave", leave);
+    };
+  }, [ringSeconds, tier]);
 
   return (
     <section ref={root} className="oh" aria-labelledby="oh-title">
@@ -168,7 +200,7 @@ export function OrbitHero({ ringSeconds = 46 }: { ringSeconds?: number }) {
 
         <div className="abs scene" aria-hidden="true"><div className="world">
           <div className="logo3d" ref={logoRef} aria-hidden="true">
-            {Array.from({ length: 14 }, (_, i) => <img key={i} src={i < 13 ? `/neurovant-logo-d${i < 5 ? 1 : i < 9 ? 2 : 3}.png` : "/neurovant-logo.png"} alt="" style={{ transform: `translateZ(${-56 + i * 4}px)` }} />)}
+            {Array.from({ length: 14 }, (_, i) => <img key={i} src={i < 13 ? `/neurovant-logo-d${i < 5 ? 1 : i < 9 ? 2 : 3}.webp` : "/neurovant-logo-hero.webp"} alt="" style={{ transform: `translateZ(${-56 + i * 4}px)` }} />)}
           </div>
           <div className="ringwrap"><div className="orb"><div className="spin" ref={spinRef} /></div></div>
         </div></div>

@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 // Hero waitlist flow. It reuses the same Supabase signup as waitlist.html (email link + Turnstile), so nothing
 // here is simulated: the referral link only exists after the person verifies their email.
 const env = import.meta.env as Record<string, string | undefined>;
-const supabase = env.VITE_SUPABASE_URL && env.VITE_SUPABASE_PUBLISHABLE_KEY
-  ? createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY)
-  : null;
+// The Supabase library (about 55 KB gzipped) is only downloaded when it is needed: a returning verified visitor, or a signup.
+const hasConfig = Boolean(env.VITE_SUPABASE_URL && env.VITE_SUPABASE_PUBLISHABLE_KEY);
+let clientPromise: Promise<SupabaseClient | null> | null = null;
+const getSupabase = () => (clientPromise ??= hasConfig
+  ? import("@supabase/supabase-js").then((m) => m.createClient(env.VITE_SUPABASE_URL!, env.VITE_SUPABASE_PUBLISHABLE_KEY!))
+  : Promise.resolve(null));
+const hasStoredSession = () => {
+  try { return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { return false; }
+};
 const siteKey = env.VITE_TURNSTILE_SITE_KEY?.trim() || "";
 const redirectBase = env.VITE_WAITLIST_REDIRECT_URL || "https://neurovant-technology.com/";
 
@@ -42,12 +48,14 @@ export function useHeroWaitlist() {
 
   // Someone who already verified their email gets their real referral link straight away.
   useEffect(() => {
-    if (!supabase) return;
+    if (!hasConfig || !hasStoredSession()) return;
     let alive = true;
-    supabase.auth.getSession().then(async ({ data }) => {
+    getSupabase().then(async (supabase) => {
+      if (!supabase) return;
+      const { data } = await supabase.auth.getSession();
       const user = data.session?.user;
       if (!alive || !user || user.user_metadata?.signup_context !== "waitlist" || !user.email_confirmed_at) return;
-      const { data: row } = await supabase!.from("waitlist_members").select("referral_code").eq("user_id", user.id).maybeSingle();
+      const { data: row } = await supabase.from("waitlist_members").select("referral_code").eq("user_id", user.id).maybeSingle();
       if (!alive || !row?.referral_code) return;
       setLink(new URL("/waitlist.html?ref=" + encodeURIComponent(row.referral_code), window.location.origin).toString());
       setStage("link");
@@ -93,11 +101,13 @@ export function useHeroWaitlist() {
     e.preventDefault();
     const display = name.trim();
     if (!display || display.length > 40) { setStatus({ text: "Pick a username of 1 to 40 characters.", kind: "error" }); return; }
-    if (!supabase || !siteKey) { setStatus({ text: "The waitlist is not available right now. Please try again soon.", kind: "error" }); return; }
+    if (!hasConfig || !siteKey) { setStatus({ text: "The waitlist is not available right now. Please try again soon.", kind: "error" }); return; }
     if (!token.current) { setStatus({ text: "Finishing the security check… try again in a moment.", kind: "error" }); return; }
     setBusy(true);
     setStatus({ text: "Joining…", kind: "pending" });
     try {
+      const supabase = await getSupabase();
+      if (!supabase) throw new Error("no client");
       const ref = new URLSearchParams(window.location.search).get("ref")?.trim().slice(0, 16) ?? "";
       const { error } = await supabase.auth.signInWithOtp({
         email,

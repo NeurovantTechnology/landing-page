@@ -190,3 +190,15 @@
 
 .oh .fx { position: absolute; inset: 0; pointer-events: none; }
 .oh .fx > * { pointer-events: auto; }
+
+/* Pause the always-on loops while the hero is off screen or the tab is hidden (set by orbit-hero.tsx). */
+.oh.oh--paused :is(.status-dot, .lines .pulse, .wave b, .cardL .float, .cardR .float, .ico) { animation-play-state: paused; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
+    .oh.oh--paused .ico { animation-play-state: running, paused; } /* keep the scroll-driven one live */
+  }
+}
+
+/* Slow devices (measured, see perf-tier.ts): half the logo depth layers, same look. */
+:root[data-perf="low"] .oh .logo3d img:nth-child(even):not(:last-child) { display: none; }
+@media (max-width: 900px) { [data-orbit-hero]:empty { min-height: calc(450px + 59vw); } }
